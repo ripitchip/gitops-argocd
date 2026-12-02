@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - resources.yaml
+patches:
+  - target:
+      kind: CiliumNetworkPolicy
+      name: immich-server-policy
+    patch: |-
+      - op: add
+        path: /spec/ingress/-
+        value:
+          fromEndpoints:
+            - matchLabels:
+                "k8s:io.kubernetes.pod.namespace": immich
+                "k8s:app": immich-db-backup
+          toPorts:
+            - ports: [{ port: "2283", protocol: TCP }]

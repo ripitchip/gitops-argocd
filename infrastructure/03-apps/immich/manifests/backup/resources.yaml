@@ -1,0 +1,100 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: immich-backup-sync
+  namespace: immich
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: SecretStore
+    name: vault-backend
+  target:
+    name: immich-backup
+    creationPolicy: Owner
+  data:
+    - secretKey: api-key
+      remoteRef:
+        key: immich-backup
+        property: api-key
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: immich-db-backup
+  namespace: immich
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  schedule: "0 3 * * *"
+  timeZone: Europe/Paris
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 120
+      template:
+        metadata:
+          labels:
+            app: immich-db-backup
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 48292
+            runAsGroup: 48292
+            fsGroup: 48292
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: trigger-backup
+              image: curlimages/curl:8.18.0
+              command: ["/bin/sh", "-ec"]
+              args:
+                - |
+                  api_key=$(cat /run/immich-backup/api-key)
+                  test -n "$api_key"
+                  printf 'x-api-key: %s\n' "$api_key" | curl --fail --silent --show-error \
+                    --connect-timeout 5 --max-time 30 --output /dev/null \
+                    --header @- --header 'Content-Type: application/json' \
+                    --data '{"name":"databaseBackup"}' \
+                    http://immich-server.immich.svc.cluster.local:2283/api/jobs
+                  echo 'Immich a accepté la demande de sauvegarde.'
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests: { cpu: 10m, memory: 16Mi }
+                limits: { cpu: 100m, memory: 64Mi }
+              volumeMounts:
+                - name: api-key
+                  mountPath: /run/immich-backup
+                  readOnly: true
+          volumes:
+            - name: api-key
+              secret:
+                secretName: immich-backup
+                defaultMode: 0440
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: immich-db-backup-policy
+  namespace: immich
+spec:
+  endpointSelector:
+    matchLabels:
+      app: immich-db-backup
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": immich
+            "k8s:app": immich-server
+      toPorts:
+        - ports: [{ port: "2283", protocol: TCP }]

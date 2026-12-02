@@ -1,6 +1,9 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
+# Pour activer la sauvegarde après avoir provisionné secret/immich-backup dans Vault :
+# components:
+#   - backup
 resources:
   - storage.yaml
   - external-secrets.yaml
