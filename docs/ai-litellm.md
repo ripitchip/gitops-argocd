@@ -1,6 +1,6 @@
 # llama.cpp et LiteLLM
 
-`llama.cpp` sert un seul GGUF (`bartowski/gemma-4-12B-it-GGUF:Q5_K_M`) sur un GPU NVIDIA. LiteLLM l’expose sous `local-gemma`, sans OpenRouter. Le gateway conserve le SSO Keycloak, la base PostgreSQL et les clés virtuelles en libre-service. Open WebUI garde son URL et ses données ; Open WebUI et Sure utilisent chacun une clé virtuelle limitée à `local-gemma`.
+`llama.cpp` sert un seul GGUF (`bartowski/gemma-4-12B-it-GGUF:Q5_K_M`) sur un GPU NVIDIA. LiteLLM l’expose sous `local-gemma`, sans OpenRouter. Le gateway conserve le SSO Keycloak, la base PostgreSQL et les clés virtuelles en libre-service. Open WebUI garde son URL et ses données ; Open WebUI utilise une clé virtuelle limitée à `local-gemma`. L’IA reste désactivée dans Sure, qui ne dépend pas de LiteLLM.
 
 ## Préparer le déploiement
 
@@ -16,15 +16,14 @@
    ```
 
    Si le secret existe déjà, utiliser `vault kv patch` pour ajouter uniquement les champs manquants. Ne pas régénérer le mot de passe d’une base déjà initialisée.
-4. Synchroniser `ai` d’abord et s’assurer que l’ancien pod Ollama a libéré le GPU. Une fois LiteLLM prêt, créer deux clés virtuelles distinctes, chacune limitée au modèle `local-gemma`. Stocker les clés puis synchroniser Sure :
+4. Synchroniser `ai` d’abord et s’assurer que l’ancien pod Ollama a libéré le GPU. Une fois LiteLLM prêt, créer une clé virtuelle limitée au modèle `local-gemma`, puis la stocker dans Vault :
 
    ```sh
    vault kv patch secret/llm-secrets webui-litellm-key="$WEBUI_LITELLM_KEY"
-   vault kv patch secret/sure-secrets litellm-api-key="$SURE_LITELLM_KEY"
    ```
 
    L’ExternalSecret de la clé WebUI est volontairement dans une vague postérieure à LiteLLM, pour permettre ce bootstrap sans donner la master key à WebUI. Attendre la réconciliation External Secrets avant de tester les applications.
-5. Vérifier le SSO de `https://llm.tomlab.fr`, puis que `/v1/models` ne liste que `local-gemma` avec une clé virtuelle. Tester une requête depuis Open WebUI et Sure.
+5. Vérifier le SSO de `https://llm.tomlab.fr`, puis que `/v1/models` ne liste que `local-gemma` avec une clé virtuelle. Tester une requête depuis Open WebUI.
 
 ## UID/GID
 

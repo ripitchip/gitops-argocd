@@ -106,14 +106,6 @@ spec:
         - matchLabels:
             "k8s:io.kubernetes.pod.namespace": ai
             "k8s:app": open-webui
-        - matchLabels:
-            "k8s:io.kubernetes.pod.namespace": sure
-            "k8s:app.kubernetes.io/name": sure
-            "k8s:app.kubernetes.io/instance": sure
-          matchExpressions:
-            - key: "k8s:app.kubernetes.io/component"
-              operator: In
-              values: [web, worker]
       toPorts:
         - ports: [{ port: "4000", protocol: TCP }]
   egress:
