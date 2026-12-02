@@ -204,6 +204,14 @@ spec:
               value: "false"
             - name: OC_LOG_LEVEL
               value: "info"
+            # Identité interne partagée par le proxy et auth-service.
+            - name: OC_SERVICE_ACCOUNT_ID
+              value: "ed5ec05f-c3ef-449a-b853-4378bd0d2967"
+            - name: OC_SERVICE_ACCOUNT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: opencloud-secrets
+                  key: SERVICE_ACCOUNT_SECRET
             # NFS : pas d'inotify/xattrs fiables, donc pas de driver posix
             - name: STORAGE_USERS_DRIVER
               value: "decomposed"
