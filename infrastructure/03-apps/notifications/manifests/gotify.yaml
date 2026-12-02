@@ -88,7 +88,7 @@ spec:
             - name: GOTIFY_OIDC_ENABLED
               value: "true"
             - name: GOTIFY_OIDC_ISSUER
-              value: "https://auth.foobarbaz.fr/realms/foobarbaz"
+              value: "https://auth.tomlab.fr/realms/foobarbaz"
             - name: GOTIFY_OIDC_CLIENTID
               valueFrom:
                 secretKeyRef:

@@ -14,7 +14,7 @@ data:
         - '''self'''
         - 'blob:'
         - 'https://raw.githubusercontent.com/opencloud-eu/awesome-apps/'
-        - 'https://auth.foobarbaz.fr/'
+        - 'https://auth.tomlab.fr/'
         - 'https://update.opencloud.eu/'
         - 'https://tile.openstreetmap.org/'
       default-src:
@@ -29,7 +29,7 @@ data:
         - 'blob:'
         - 'https://embed.diagrams.net/'
         - 'https://docs.opencloud.eu'
-        - 'https://auth.foobarbaz.fr/'
+        - 'https://auth.tomlab.fr/'
       img-src:
         - '''self'''
         - 'data:'
@@ -46,7 +46,7 @@ data:
       script-src:
         - '''self'''
         - '''unsafe-inline'''
-        - 'https://auth.foobarbaz.fr/'
+        - 'https://auth.tomlab.fr/'
       style-src:
         - '''self'''
         - '''unsafe-inline'''

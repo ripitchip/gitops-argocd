@@ -10,7 +10,7 @@ data:
 
     [auth]
     type = oauth2
-    oauth2_token_endpoint = https://auth.foobarbaz.fr/realms/foobarbaz/protocol/openid-connect/token
+    oauth2_token_endpoint = https://auth.tomlab.fr/realms/foobarbaz/protocol/openid-connect/token
     oauth2_client_id = ${CLIENT_ID}
     oauth2_client_secret = ${CLIENT_SECRET}
 

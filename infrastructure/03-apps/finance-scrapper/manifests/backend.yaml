@@ -41,7 +41,7 @@ spec:
                   name: finance-scrapper-secrets
                   key: APP_SECRET_KEY
             - name: OIDC_ISSUER_URL
-              value: "https://auth.foobarbaz.fr/realms/foobarbaz"
+              value: "https://auth.tomlab.fr/realms/foobarbaz"
             - name: OIDC_CLIENT_ID
               value: "advisor"
             - name: OIDC_CLIENT_SECRET

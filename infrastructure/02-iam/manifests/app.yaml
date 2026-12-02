@@ -252,9 +252,8 @@ spec:
             - { name: KC_METRICS_ENABLED, value: "true" }
             - { name: KC_HEALTH_ENABLED, value: "true" }
             - { name: KC_PROXY_HEADERS, value: "xforwarded" }
-            - { name: KC_HOSTNAME_STRICT, value: "false" }
-            - { name: KC_HTTP_ENABLED, value: "true" }
-            - { name: KC_PROXY_HEADERS, value: "xforwarded" }
+            - { name: KC_HOSTNAME, value: "https://auth.tomlab.fr" }
+            - { name: KC_HOSTNAME_STRICT, value: "true" }
             - { name: KC_DB, value: "postgres" }
             - { name: KC_DB_URL_HOST, value: "postgres" }
             - { name: KC_DB_URL_DATABASE, value: "keycloak" }
@@ -303,17 +302,9 @@ spec:
   tls:
     - hosts:
         - auth.tomlab.fr
-        - auth.foobarbaz.fr
       secretName: keycloak-cert-tls
   rules:
     - host: "auth.tomlab.fr"
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service: { name: keycloak, port: { number: 8080 } }
-    - host: "auth.foobarbaz.fr"
       http:
         paths:
           - path: /

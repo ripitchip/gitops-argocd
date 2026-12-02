@@ -209,7 +209,7 @@ spec:
               value: "decomposed"
             # --- OIDC : Keycloak externe (client public "web" dans le realm) ---
             - name: OC_OIDC_ISSUER
-              value: "https://auth.foobarbaz.fr/realms/foobarbaz"
+              value: "https://auth.tomlab.fr/realms/foobarbaz"
             # l'IDP intégré est remplacé par Keycloak, l'IDM (LDAP interne) reste
             - name: OC_EXCLUDE_RUN_SERVICES
               value: "idp"
@@ -234,7 +234,7 @@ spec:
             - name: GRAPH_ASSIGN_DEFAULT_USER_ROLE
               value: "true"
             - name: WEB_OPTION_ACCOUNT_EDIT_LINK_HREF
-              value: "https://auth.foobarbaz.fr/realms/foobarbaz/account"
+              value: "https://auth.tomlab.fr/realms/foobarbaz/account"
             # le navigateur doit pouvoir joindre Keycloak (connect-src / frame-src)
             - name: PROXY_CSP_CONFIG_FILE_LOCATION
               value: "/etc/opencloud-csp/csp.yaml"

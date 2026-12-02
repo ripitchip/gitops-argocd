@@ -82,7 +82,7 @@ spec:
             - name: OIDC_ENABLED
               value: "true"
             - name: OIDC_ISSUER
-              value: https://auth.foobarbaz.fr/realms/foobarbaz
+              value: https://auth.tomlab.fr/realms/foobarbaz
             - name: OIDC_CLIENT_ID
               value: kutt
             - name: OIDC_CLIENT_SECRET

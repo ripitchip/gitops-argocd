@@ -29,7 +29,7 @@ spec:
             dns:
               - matchPattern: "*"
     - toFQDNs:
-        - matchName: "auth.foobarbaz.fr"
+        - matchName: "auth.tomlab.fr"
     - toEntities:
         - world
         - host

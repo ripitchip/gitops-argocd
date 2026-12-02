@@ -14,15 +14,15 @@ data:
       "server": "https://cloud.tomlab.fr/",
       "theme": "https://cloud.tomlab.fr/themes/opencloud/theme.json",
       "openIdConnect": {
-        "metadata_url": "https://auth.foobarbaz.fr/realms/foobarbaz/.well-known/openid-configuration",
-        "authority": "https://auth.foobarbaz.fr/realms/foobarbaz",
+        "metadata_url": "https://auth.tomlab.fr/realms/foobarbaz/.well-known/openid-configuration",
+        "authority": "https://auth.tomlab.fr/realms/foobarbaz",
         "client_id": "web",
         "response_type": "code",
         "scope": "openid profile email"
       },
       "apps": ["files", "search", "text-editor", "pdf-viewer", "external", "admin-settings", "epub-reader", "preview", "app-store"],
       "options": {
-        "accountEditLink": { "href": "https://auth.foobarbaz.fr/realms/foobarbaz/account" },
+        "accountEditLink": { "href": "https://auth.tomlab.fr/realms/foobarbaz/account" },
         "contextHelpersReadMore": true,
         "tokenStorageLocal": true,
         "embed": {},

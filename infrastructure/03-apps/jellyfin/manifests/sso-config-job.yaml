@@ -60,7 +60,7 @@ spec:
 
               cat > /tmp/payload.json <<EOF
               {
-                "oidEndpoint": "https://auth.foobarbaz.fr/realms/foobarbaz",
+                "oidEndpoint": "https://auth.tomlab.fr/realms/foobarbaz",
                 "oidClientId": "jellyfin",
                 "oidSecret": "${OIDC_CLIENT_SECRET}",
                 "enabled": true,

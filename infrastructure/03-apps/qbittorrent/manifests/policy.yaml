@@ -83,7 +83,7 @@ spec:
               protocol: ANY
           rules:
             dns:
-              - matchName: "auth.foobarbaz.fr"
+              - matchName: "auth.tomlab.fr"
               - matchPattern: "*.qbittorrent.svc.cluster.local"
               - matchPattern: "*"
     - toEndpoints:

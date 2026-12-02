@@ -27,6 +27,8 @@ spec:
             AI_DEBUG_MODE: "false"
           extraEnv:
             APP_DOMAIN: budget.tomlab.fr
+            OIDC_ISSUER: https://auth.tomlab.fr/realms/foobarbaz
+            OIDC_REDIRECT_URI: https://budget.tomlab.fr/auth/openid_connect/callback
             RAILS_ASSUME_SSL: "true"
             WEBAUTHN_RP_ID: tomlab.fr
             WEBAUTHN_ALLOWED_ORIGINS: https://budget.tomlab.fr,https://budget.foobarbaz.fr
@@ -56,16 +58,6 @@ spec:
                 secretKeyRef:
                   name: sure-secrets
                   key: OIDC_CLIENT_SECRET
-            - name: OIDC_ISSUER
-              valueFrom:
-                secretKeyRef:
-                  name: sure-secrets
-                  key: OIDC_ISSUER
-            - name: OIDC_REDIRECT_URI
-              valueFrom:
-                secretKeyRef:
-                  name: sure-secrets
-                  key: OIDC_REDIRECT_URI
             - name: REDIS_URL
               valueFrom:
                 secretKeyRef:

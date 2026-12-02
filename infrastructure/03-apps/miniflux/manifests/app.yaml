@@ -47,7 +47,7 @@ spec:
         - name: OAUTH2_REDIRECT_URL
           value: https://flux.foobarbaz.fr/oauth2/oidc/callback
         - name: OAUTH2_OIDC_DISCOVERY_ENDPOINT
-          value: https://auth.foobarbaz.fr/realms/foobarbaz
+          value: https://auth.tomlab.fr/realms/foobarbaz
         - name: OAUTH2_USER_CREATION
           value: "1"
         - name: OAUTH2_OIDC_PROVIDER_NAME

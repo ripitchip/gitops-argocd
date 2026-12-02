@@ -122,7 +122,7 @@ spec:
               protocol: ANY
           rules:
             dns:
-              - matchName: "auth.foobarbaz.fr"
+              - matchName: "auth.tomlab.fr"
               - matchPattern: "*.n8n.svc.cluster.local"
               - matchPattern: "*"
     - toEndpoints:

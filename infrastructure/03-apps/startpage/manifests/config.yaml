@@ -106,7 +106,7 @@ data:
               <span class="icon">G</span>
               <span><strong>Grafana</strong><small>Observabilite</small></span>
             </a>
-            <a class="tile" href="https://auth.foobarbaz.fr">
+            <a class="tile" href="https://auth.tomlab.fr">
               <span class="icon">A</span>
               <span><strong>Keycloak</strong><small>Identite et acces</small></span>
             </a>

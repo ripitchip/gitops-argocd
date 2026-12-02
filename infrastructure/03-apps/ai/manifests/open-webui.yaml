@@ -49,7 +49,7 @@ spec:
                   name: open-webui-secret
                   key: oauth-client-secret
             - name: OPENID_PROVIDER_URL
-              value: "https://auth.foobarbaz.fr/realms/foobarbaz/.well-known/openid-configuration"
+              value: "https://auth.tomlab.fr/realms/foobarbaz/.well-known/openid-configuration"
             - name: OPENID_REDIRECT_URI
               value: "https://ai.foobarbaz.fr/oauth/oidc/callback"
             - name: OAUTH_SCOPES
