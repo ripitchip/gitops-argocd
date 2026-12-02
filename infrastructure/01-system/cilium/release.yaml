@@ -45,6 +45,9 @@ spec:
           enabled: true
           default: true
           loadbalancerMode: shared
+          service:
+            annotations:
+              lbipam.cilium.io/ips: "10.0.60.200"
 
         prometheus:
           enabled: true
