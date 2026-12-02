@@ -15,7 +15,7 @@ spec:
     - nfsvers=4.1
     - hard
   nfs:
-    server: "10.0.60.10"
+    server: "10.0.40.10"
     path: "/mnt/data/k8s-cluster/pvc-volumes/sure-storage"
 ---
 apiVersion: v1
@@ -51,7 +51,7 @@ spec:
     - nfsvers=4.1
     - hard
   nfs:
-    server: "10.0.60.10"
+    server: "10.0.40.10"
     path: "/mnt/data/k8s-cluster/pvc-volumes/sure-db"
 ---
 apiVersion: v1
@@ -87,7 +87,7 @@ spec:
     - nfsvers=4.1
     - hard
   nfs:
-    server: "10.0.60.10"
+    server: "10.0.40.10"
     path: "/mnt/data/k8s-cluster/pvc-volumes/sure-redis"
 ---
 apiVersion: v1

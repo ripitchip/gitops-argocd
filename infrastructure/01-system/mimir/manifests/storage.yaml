@@ -11,7 +11,7 @@ spec:
   storageClassName: truenas-nfs
   mountOptions: ["nfsvers=4.1", "hard"]
   nfs:
-    server: "10.0.60.10"
+    server: "10.0.40.10"
     path: "/mnt/data/k8s-cluster/pvc-volumes/mimir-storage"
 ---
 apiVersion: v1
@@ -39,7 +39,7 @@ spec:
   storageClassName: truenas-nfs
   mountOptions: ["nfsvers=4.1", "hard"]
   nfs:
-    server: "10.0.60.10"
+    server: "10.0.40.10"
     path: "/mnt/data/k8s-cluster/pvc-volumes/mimir-storage-mimir-alertmanager"
   claimRef:
     name: storage-mimir-alertmanager-0
@@ -57,7 +57,7 @@ spec:
   storageClassName: truenas-nfs
   mountOptions: ["nfsvers=4.1", "hard"]
   nfs:
-    server: "10.0.60.10"
+    server: "10.0.40.10"
     path: "/mnt/data/k8s-cluster/pvc-volumes/mimir-storage-mimir-compactor"
   claimRef:
     name: storage-mimir-compactor-0
@@ -75,7 +75,7 @@ spec:
   storageClassName: truenas-nfs
   mountOptions: ["nfsvers=4.1", "hard"]
   nfs:
-    server: "10.0.60.10"
+    server: "10.0.40.10"
     path: "/mnt/data/k8s-cluster/pvc-volumes/mimir-storage-mimir-ingester-zone-a"
   claimRef:
     name: storage-mimir-ingester-zone-a-0
@@ -93,7 +93,7 @@ spec:
   storageClassName: truenas-nfs
   mountOptions: ["nfsvers=4.1", "hard"]
   nfs:
-    server: "10.0.60.10"
+    server: "10.0.40.10"
     path: "/mnt/data/k8s-cluster/pvc-volumes/mimir-storage-mimir-ingester-zone-b"
   claimRef:
     name: storage-mimir-ingester-zone-b-0
@@ -111,7 +111,7 @@ spec:
   storageClassName: truenas-nfs
   mountOptions: ["nfsvers=4.1", "hard"]
   nfs:
-    server: "10.0.60.10"
+    server: "10.0.40.10"
     path: "/mnt/data/k8s-cluster/pvc-volumes/mimir-storage-mimir-ingester-zone-c"
   claimRef:
     name: storage-mimir-ingester-zone-c-0
@@ -129,7 +129,7 @@ spec:
   storageClassName: truenas-nfs
   mountOptions: ["nfsvers=4.1", "hard"]
   nfs:
-    server: "10.0.60.10"
+    server: "10.0.40.10"
     path: "/mnt/data/k8s-cluster/pvc-volumes/mimir-storage-mimir-store-gateway-zone-a"
   claimRef:
     name: storage-mimir-store-gateway-zone-a-0
@@ -147,7 +147,7 @@ spec:
   storageClassName: truenas-nfs
   mountOptions: ["nfsvers=4.1", "hard"]
   nfs:
-    server: "10.0.60.10"
+    server: "10.0.40.10"
     path: "/mnt/data/k8s-cluster/pvc-volumes/mimir-storage-mimir-store-gateway-zone-b"
   claimRef:
     name: storage-mimir-store-gateway-zone-b-0
@@ -165,7 +165,7 @@ spec:
   storageClassName: truenas-nfs
   mountOptions: ["nfsvers=4.1", "hard"]
   nfs:
-    server: "10.0.60.10"
+    server: "10.0.40.10"
     path: "/mnt/data/k8s-cluster/pvc-volumes/mimir-storage-mimir-store-gateway-zone-c"
   claimRef:
     name: storage-mimir-store-gateway-zone-c-0

@@ -11,7 +11,7 @@ spec:
   storageClassName: truenas-nfs
   mountOptions: ["nfsvers=4.1", "hard"]
   nfs:
-    server: "10.0.60.10"
+    server: "10.0.40.10"
     path: "/mnt/data/k8s-cluster/pvc-volumes/immich-library"
 ---
 apiVersion: v1
@@ -39,7 +39,7 @@ spec:
   storageClassName: truenas-nfs
   mountOptions: ["nfsvers=4.1", "hard"]
   nfs:
-    server: "10.0.60.10"
+    server: "10.0.40.10"
     path: "/mnt/data/k8s-cluster/pvc-volumes/immich-db"
 ---
 apiVersion: v1
