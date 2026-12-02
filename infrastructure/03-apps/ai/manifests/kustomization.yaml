@@ -6,7 +6,10 @@ resources:
   - external-secrets.yaml
   - baseline-network-policy.yaml
   - storage.yaml
-  - ollama.yaml
+  - llamacpp.yaml
+  - litellm.yaml
+  - litellm-postgres.yaml
+  - llm-secrets.yaml
   - open-webui.yaml
   - ingress.yaml
   - policy.yaml

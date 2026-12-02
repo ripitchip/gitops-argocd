@@ -34,15 +34,19 @@ spec:
             WEBAUTHN_ALLOWED_ORIGINS: https://budget.tomlab.fr,https://budget.foobarbaz.fr
             EXCHANGE_RATE_PROVIDER: yahoo_finance
             SECURITIES_PROVIDER: yahoo_finance
-            OPENAI_URI_BASE: "http://ollama.ai.svc.cluster.local:11434/v1"
-            OPENAI_ACCESS_TOKEN: "ollama-local"
-            OPENAI_MODEL: "gemma4:e4b-it-q8_0"
+            OPENAI_URI_BASE: "http://litellm.ai.svc.cluster.local:4000/v1"
+            OPENAI_MODEL: "local-gemma"
             LLM_CONTEXT_WINDOW: "8192"
             OPENAI_REQUEST_TIMEOUT: "180"
             ASSISTANT_MAX_TOOL_CALL_ITERATIONS: "2"
             AI_RESPONSE_TIMEOUT: "720"
             ENABLE_AI_CHATS: "true"
           extraEnvVars:
+            - name: OPENAI_ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: sure-secrets
+                  key: OPENAI_ACCESS_TOKEN
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:

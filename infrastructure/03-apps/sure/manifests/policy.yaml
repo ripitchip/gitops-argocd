@@ -60,10 +60,10 @@ spec:
     - toEndpoints:
         - matchLabels:
             "k8s:io.kubernetes.pod.namespace": ai
-            "k8s:app": ollama
+            "k8s:app": litellm
       toPorts:
         - ports:
-            - port: "11434"
+            - port: "4000"
               protocol: TCP
     - toEntities:
         - world
@@ -123,10 +123,10 @@ spec:
     - toEndpoints:
         - matchLabels:
             "k8s:io.kubernetes.pod.namespace": ai
-            "k8s:app": ollama
+            "k8s:app": litellm
       toPorts:
         - ports:
-            - port: "11434"
+            - port: "4000"
               protocol: TCP
     - toEntities:
         - world

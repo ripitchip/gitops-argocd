@@ -75,10 +75,10 @@ spec:
     - toEndpoints:
         - matchLabels:
             "k8s:io.kubernetes.pod.namespace": ai
-            "k8s:app": ollama
+            "k8s:app": litellm
       toPorts:
         - ports:
-            - port: "11434"
+            - port: "4000"
               protocol: TCP
     - toEntities:
         - world
@@ -89,16 +89,19 @@ spec:
             - port: "80"
               protocol: TCP
 ---
-apiVersion: "cilium.io/v2"
+apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: ollama-policy
+  name: litellm-policy
   namespace: ai
 spec:
   endpointSelector:
     matchLabels:
-      app: ollama
+      app: litellm
   ingress:
+    - fromEntities: [ingress]
+      toPorts:
+        - ports: [{ port: "4000", protocol: TCP }]
     - fromEndpoints:
         - matchLabels:
             "k8s:io.kubernetes.pod.namespace": ai
@@ -106,22 +109,66 @@ spec:
         - matchLabels:
             "k8s:io.kubernetes.pod.namespace": sure
             "k8s:app.kubernetes.io/name": sure
-        - matchLabels:
-            "k8s:io.kubernetes.pod.namespace": navidrome
-            "k8s:app": subwave-backend
+            "k8s:app.kubernetes.io/instance": sure
+          matchExpressions:
+            - key: "k8s:app.kubernetes.io/component"
+              operator: In
+              values: [web, worker]
       toPorts:
-        - ports:
-            - port: "11434"
-              protocol: TCP
+        - ports: [{ port: "4000", protocol: TCP }]
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": ai
+            "k8s:app": llamacpp
+      toPorts:
+        - ports: [{ port: "8080", protocol: TCP }]
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": ai
+            "k8s:app": litellm-postgres
+      toPorts:
+        - ports: [{ port: "5432", protocol: TCP }]
+    - toFQDNs:
+        - matchName: auth.tomlab.fr
+      toPorts:
+        - ports: [{ port: "443", protocol: TCP }]
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: llamacpp-policy
+  namespace: ai
+spec:
+  endpointSelector:
+    matchLabels:
+      app: llamacpp
+  ingress:
     - fromEndpoints:
         - matchLabels:
-            "k8s:io.kubernetes.pod.namespace": alloy
-  egress:
-    - toEntities:
-        - world
+            "k8s:io.kubernetes.pod.namespace": ai
+            "k8s:app": litellm
       toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
-            - port: "80"
-              protocol: TCP
+        - ports: [{ port: "8080", protocol: TCP }]
+  egress:
+    # Model downloads follow Hugging Face redirects to HTTPS storage/CDNs.
+    - toEntities: [world]
+      toPorts:
+        - ports: [{ port: "443", protocol: TCP }]
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: litellm-postgres-policy
+  namespace: ai
+spec:
+  endpointSelector:
+    matchLabels:
+      app: litellm-postgres
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": ai
+            "k8s:app": litellm
+      toPorts:
+        - ports: [{ port: "5432", protocol: TCP }]

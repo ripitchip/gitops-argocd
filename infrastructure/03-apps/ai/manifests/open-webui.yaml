@@ -5,7 +5,11 @@ metadata:
   namespace: ai
   labels:
     app: open-webui
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
 spec:
+  strategy:
+    type: Recreate
   replicas: 1
   selector:
     matchLabels:
@@ -17,17 +21,28 @@ spec:
     spec:
       securityContext:
         runAsNonRoot: true
-        runAsUser: 24484
-        runAsGroup: 24484
-        fsGroup: 24484
+        runAsUser: 56160
+        runAsGroup: 56160
+        fsGroup: 56160
         seccompProfile:
           type: RuntimeDefault
       containers:
         - name: open-webui
           image: ghcr.io/open-webui/open-webui:v0.11.1
           env:
-            - name: OLLAMA_BASE_URL
-              value: "http://ollama.ai.svc.cluster.local:11434"
+            - name: ENABLE_PERSISTENT_CONFIG
+              value: "false"
+            - name: ENABLE_OLLAMA_API
+              value: "false"
+            - name: OPENAI_API_BASE_URLS
+              value: "http://litellm.ai.svc.cluster.local:4000/v1"
+            - name: OPENAI_API_KEYS
+              valueFrom:
+                secretKeyRef:
+                  name: open-webui-litellm-key
+                  key: api-key
+            - name: BYPASS_MODEL_ACCESS_CONTROL
+              value: "true"
             - name: WEBUI_URL
               value: "https://ai.foobarbaz.fr"
             - name: WEBUI_SECRET_KEY
