@@ -193,6 +193,12 @@ spec:
       protocol: TCP
       port: 5232
       targetPort: caldav
+    # Persisted OpenCloud proxy policies can still use the legacy Service port.
+    # Route both ports through the same authenticated CalDAV gate.
+    - name: caldav-compat
+      protocol: TCP
+      port: 5233
+      targetPort: caldav
     - name: calshare
       protocol: TCP
       port: 8080
