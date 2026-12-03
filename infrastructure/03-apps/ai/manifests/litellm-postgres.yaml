@@ -48,38 +48,6 @@ spec:
         fsGroup: 43374
         seccompProfile:
           type: RuntimeDefault
-      initContainers:
-        - name: fix-permissions
-          image: docker.io/library/busybox:1.36
-          command:
-            - sh
-            - -ec
-            - |
-              dir=/var/lib/postgresql/data/pgdata
-              mkdir -p "$dir"
-              chown -R 43374:43374 "$dir"
-              test "$(stat -c '%u:%g' "$dir")" = '43374:43374' || {
-                echo "Unexpected NFS ownership: $(stat -c '%u:%g' "$dir")" >&2
-                exit 1
-              }
-          securityContext:
-            runAsUser: 0
-            runAsGroup: 0
-            runAsNonRoot: false
-            allowPrivilegeEscalation: false
-            capabilities:
-              add: ["CHOWN", "FOWNER"]
-              drop: ["ALL"]
-          resources:
-            requests:
-              cpu: 10m
-              memory: 64Mi
-            limits:
-              cpu: 100m
-              memory: 128Mi
-          volumeMounts:
-            - name: data
-              mountPath: /var/lib/postgresql/data
       containers:
         - name: postgres
           image: docker.io/library/postgres:15-bookworm

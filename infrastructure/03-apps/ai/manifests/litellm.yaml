@@ -137,6 +137,13 @@ spec:
               path: /health/readiness
               port: http
             periodSeconds: 10
+          startupProbe:
+            httpGet:
+              path: /health/liveliness
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
           livenessProbe:
             httpGet:
               path: /health/liveliness

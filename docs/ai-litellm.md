@@ -54,7 +54,7 @@ if [ -d "$DB/pgdata" ]; then
 fi
 ```
 
-Comme Sure, Miniflux et Kutt, LiteLLM prépare le volume avec un initContainer `fix-permissions`. Si le pod reste en `Init:Error`, vérifier `kubectl -n ai logs deployment/litellm-postgres -c fix-permissions` : un `chown` refusé ou un propriétaire inattendu indique que les règles NFS doivent encore être vérifiées. Ne pas supprimer le PVC ni `pgdata`.
+Comme Sure, Miniflux et Kutt, LiteLLM prépare `pgdata` avant de lancer PostgreSQL. Cette étape utilise le Job Argo CD `litellm-postgres-prepare` et s’exécute sous `43374:43374`, sans `chown` root. Le Job ne remplace qu’un répertoire mal attribué et strictement vide. S’il échoue, consulter `kubectl -n ai logs job/litellm-postgres-prepare`. Ne pas supprimer le PVC ni un `pgdata` contenant des données.
 
 ## UID/GID
 
