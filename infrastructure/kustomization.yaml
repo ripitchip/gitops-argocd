@@ -9,11 +9,8 @@ resources:
   - 03-apps/immich/immich-app-definition.yaml
   - 03-apps/jellyfin-app-definition.yaml
   - 03-apps/filebrowser-app-definition.yaml
-  - 03-apps/n8n-app-definition.yaml
-  - 03-apps/memos-app-definition.yaml
   - 03-apps/cloudreve-app-definition.yaml
   - 03-apps/karakeep-app-definition.yaml
-  - 03-apps/radicale-app-definition.yaml
   - 03-apps/natel-app-definition.yaml
   - 03-apps/pdf/pdf-app-definition.yaml
   - 03-apps/navidrome/navidrome-app-definition.yaml
@@ -21,7 +18,6 @@ resources:
   - 03-apps/finance-scrapper-app-definition.yaml
   - 03-apps/opencloud
   - 03-apps/ai/ai-app-definition.yaml
-  - 03-apps/book/book-app-definition.yaml
   - 03-apps/icons-app-definition.yaml
   - 03-apps/jellyseerr-app-definition.yaml
   - 03-apps/prowlarr-app-definition.yaml
@@ -34,5 +30,3 @@ resources:
   - 03-apps/nightingale-app-definition.yaml
   - 03-apps/notifications/notifications-app-definition.yaml
   - 03-apps/pingvin-share/pingvin-share-app-definition.yaml
-  - 03-apps/poll/poll-app-definition.yaml
-  - 03-apps/startpage-app-definition.yaml

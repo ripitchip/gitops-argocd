@@ -3,9 +3,7 @@ kind: Kustomization
 namespace: notifications
 resources:
   - namespace.yaml
-  - gotify.yaml
-  - gotify-external-secrets.yaml
+  - mailrise-external-secrets.yaml
   - mailrise.yaml
   - mailrise-network-policy.yaml
-  - gotify-network-policy.yaml
   - baseline-network-policy.yaml
