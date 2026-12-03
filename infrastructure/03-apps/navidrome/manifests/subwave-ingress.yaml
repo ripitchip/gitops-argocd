@@ -10,10 +10,10 @@ spec:
   ingressClassName: cilium
   tls:
     - hosts:
-        - radio.foobarbaz.fr
+        - radio.tomlab.fr
       secretName: subwave-tls
   rules:
-    - host: radio.foobarbaz.fr
+    - host: radio.tomlab.fr
       http:
         paths:
           - path: /api

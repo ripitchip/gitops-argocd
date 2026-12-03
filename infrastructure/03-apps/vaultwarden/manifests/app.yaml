@@ -64,17 +64,9 @@ spec:
   tls:
     - hosts:
         - pass.tomlab.fr
-        - pass.foobarbaz.fr
       secretName: pass-cert-tls
   rules:
     - host: "pass.tomlab.fr"
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service: { name: vaultwarden, port: { number: 80 } }
-    - host: "pass.foobarbaz.fr"
       http:
         paths:
           - path: /

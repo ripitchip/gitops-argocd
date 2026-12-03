@@ -10,20 +10,9 @@ spec:
   ingressClassName: cilium
   tls:
     - hosts:
-        - pdf.foobarbaz.fr
         - pdf.tomlab.fr
       secretName: bentopdf-tls
   rules:
-    - host: pdf.foobarbaz.fr
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: bentopdf
-                port:
-                  number: 80
     - host: pdf.tomlab.fr
       http:
         paths:

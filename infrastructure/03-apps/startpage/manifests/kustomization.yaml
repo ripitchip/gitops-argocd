@@ -5,7 +5,6 @@ resources:
   - namespace.yaml
   - config.yaml
   - app.yaml
-  - ingress.yaml
   - baseline-network-policy.yaml
   - policy.yaml
 labels:

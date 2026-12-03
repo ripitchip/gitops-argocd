@@ -44,13 +44,13 @@ spec:
             - --upstream=http://hubble-ui:8080
             - --reverse-proxy=true
             - --set-xauthrequest=true
-            - --cookie-domain=.foobarbaz.fr
-            - --whitelist-domain=.foobarbaz.fr
+            - --cookie-domain=.tomlab.fr
+            - --whitelist-domain=.tomlab.fr
             - --cookie-secure=true
             - --cookie-httponly=true
             - --cookie-samesite=lax
             - --session-store-type=cookie
-            - --redirect-url=https://hubble.foobarbaz.fr/oauth2/callback
+            - --redirect-url=https://hubble.tomlab.fr/oauth2/callback
           env:
             - name: OAUTH2_PROXY_CLIENT_ID
               value: "hubble"

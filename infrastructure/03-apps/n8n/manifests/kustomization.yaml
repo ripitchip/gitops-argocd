@@ -9,4 +9,3 @@ resources:
   - database.yaml
   - app.yaml
   - oauth2-proxy.yaml
-  - ingress.yaml

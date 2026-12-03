@@ -8,5 +8,4 @@ resources:
   - mailrise.yaml
   - mailrise-network-policy.yaml
   - gotify-network-policy.yaml
-  - ingress.yaml
   - baseline-network-policy.yaml

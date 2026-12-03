@@ -9,7 +9,7 @@ metadata:
 spec:
   ingressClassName: cilium
   rules:
-    - host: karaoke.foobarbaz.fr
+    - host: karaoke.tomlab.fr
       http:
         paths:
           - path: /
@@ -21,5 +21,5 @@ spec:
                   number: 80
   tls:
     - hosts:
-        - karaoke.foobarbaz.fr
+        - karaoke.tomlab.fr
       secretName: nightingale-tls

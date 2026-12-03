@@ -11,4 +11,3 @@ resources:
   - policy.yaml
   - deployment.yaml
   - service.yaml
-  - ingress.yaml

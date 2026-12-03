@@ -192,7 +192,7 @@ spec:
             - name: SUBWAVE_HOMEPAGE
               value: "player"
             - name: SITE_URL
-              value: "https://radio.foobarbaz.fr"
+              value: "https://radio.tomlab.fr"
             - name: CONTROLLER_INTERNAL_URL
               value: "http://subwave-backend:7701"
           ports:
