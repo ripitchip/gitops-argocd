@@ -100,6 +100,7 @@ spec:
               chmod 0600 "$tmp"
               mv "$tmp" "$auth"
           securityContext:
+            runAsNonRoot: true
             allowPrivilegeEscalation: false
             capabilities:
               drop: ["ALL"]
