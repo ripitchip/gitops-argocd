@@ -20,9 +20,9 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: subwave-backend
+                name: subwave-web
                 port:
-                  number: 7701
+                  number: 7703
           - path: /stream.mp3
             pathType: Prefix
             backend:

@@ -12,14 +12,14 @@ spec:
           - subwave-backend
           - subwave-web
   ingress:
-    # 1. Traefik to web and backend
+    # 1. Cilium Ingress to web, API proxy and stream
     - fromEntities:
         - ingress
       toPorts:
         - ports: 
             - port: "7700"
               protocol: TCP
-            - port: "7701"
+            - port: "7703"
               protocol: TCP
             - port: "7702"
               protocol: TCP

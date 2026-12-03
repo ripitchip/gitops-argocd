@@ -211,6 +211,55 @@ spec:
             limits:
               cpu: "1000m"
               memory: "512Mi"
+        - name: api-proxy
+          image: nginxinc/nginx-unprivileged:1.28-alpine
+          ports:
+            - containerPort: 7703
+              name: api-proxy
+          readinessProbe:
+            tcpSocket:
+              port: api-proxy
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          volumeMounts:
+            - name: api-proxy-config
+              mountPath: /etc/nginx/conf.d
+              readOnly: true
+      volumes:
+        - name: api-proxy-config
+          configMap:
+            name: subwave-api-proxy
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: subwave-api-proxy
+  namespace: navidrome
+data:
+  default.conf: |
+    server {
+      listen 7703;
+      location = /api {
+        return 308 /api/;
+      }
+      location /api/ {
+        proxy_pass http://subwave-backend:7701/;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+      }
+      location / {
+        return 404;
+      }
+    }
 ---
 apiVersion: v1
 kind: Service
@@ -240,3 +289,6 @@ spec:
     - name: http
       port: 7700
       targetPort: 7700
+    - name: api-proxy
+      port: 7703
+      targetPort: api-proxy
