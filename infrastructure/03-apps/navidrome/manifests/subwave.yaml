@@ -5,6 +5,8 @@ metadata:
   namespace: navidrome
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: subwave-backend
@@ -22,24 +24,29 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: init-icecast-config
-          image: ghcr.io/perminder-klair/subwave-broadcast:0.5.0
+          image: ghcr.io/perminder-klair/subwave-broadcast:1.35.0
           command:
             - sh
-            - -c
-            - cp -r /etc/icecast2/. /mnt/icecast2/ && chown -R 24484:24484 /mnt/icecast2/
+            - -ec
+            - cp /etc/icecast2/icecast.xml.template /mnt/icecast2/
           volumeMounts:
             - name: icecast-config
               mountPath: /mnt/icecast2
           securityContext:
-            runAsUser: 0
-            runAsNonRoot: false
-            allowPrivilegeEscalation: true
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
             capabilities:
-              add: ["CHOWN", "FOWNER", "DAC_OVERRIDE"]
-              drop: ["ALL"]
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
       containers:
         - name: controller
-          image: ghcr.io/perminder-klair/subwave-controller:0.5.0
+          image: ghcr.io/perminder-klair/subwave-controller:1.35.0
           env:
             - name: NODE_ENV
               value: "production"
@@ -84,6 +91,10 @@ spec:
           ports:
             - containerPort: 7701
               name: controller
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: controller
           volumeMounts:
             - name: state-volume
               mountPath: /var/sub-wave
@@ -102,7 +113,7 @@ spec:
               memory: "1024Mi"
 
         - name: broadcast
-          image: ghcr.io/perminder-klair/subwave-broadcast:0.5.0
+          image: ghcr.io/perminder-klair/subwave-broadcast:1.35.0
           command:
             - /scripts/entrypoint.sh
           env:
@@ -185,7 +196,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: web
-          image: ghcr.io/perminder-klair/subwave-web:0.5.0
+          image: ghcr.io/perminder-klair/subwave-web:1.35.0
           env:
             - name: NODE_ENV
               value: "production"
@@ -229,6 +240,7 @@ spec:
               cpu: 10m
               memory: 16Mi
             limits:
+              cpu: 250m
               memory: 64Mi
           volumeMounts:
             - name: api-proxy-config

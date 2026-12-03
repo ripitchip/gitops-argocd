@@ -71,6 +71,10 @@ data:
         -e "s|\${ICECAST_SOURCE_PASSWORD}|$ICECAST_SOURCE_PASSWORD|g" \
         -e "s|\${ICECAST_ADMIN_PASSWORD}|$ICECAST_ADMIN_PASSWORD|g" \
         -e "s|\${ICECAST_RELAY_PASSWORD}|$ICECAST_RELAY_PASSWORD|g" \
+        -e 's|\${ICECAST_MAX_CLIENTS}|100|g' \
+        -e 's|\${ICECAST_QUEUE_SIZE}|2097152|g' \
+        -e 's|\${ICECAST_BURST_SIZE}|240000|g' \
+        -e 's|<logdir>/var/log/icecast2</logdir>|<logdir>/tmp</logdir>|' \
         "$TEMPLATE" > "$RENDERED"
 
     # ---- Launch icecast in the background --------------------------------------
@@ -94,8 +98,8 @@ data:
 
     trap 'kill -TERM "$ICECAST_PID" "$LIQ_PID" 2>/dev/null || true' INT TERM
 
-    wait -n "$ICECAST_PID" "$LIQ_PID"
-    EXIT=$?
+    EXIT=0
+    wait -n "$ICECAST_PID" "$LIQ_PID" || EXIT=$?
 
     echo "broadcast: child exited ($EXIT) — taking the other down" >&2
     kill -TERM "$ICECAST_PID" "$LIQ_PID" 2>/dev/null || true
