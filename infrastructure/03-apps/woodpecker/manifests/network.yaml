@@ -1,0 +1,54 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: woodpecker-isolation
+spec:
+  endpointSelector:
+    matchLabels:
+      app: woodpecker
+  ingress:
+    - fromEntities: [ingress]
+      toPorts:
+        - ports: [{port: "8000", protocol: TCP}]
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app: woodpecker-db
+      toPorts:
+        - ports: [{port: "5432", protocol: TCP}]
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": kube-system
+            "k8s:k8s-app": kube-dns
+      toPorts:
+        - ports: [{port: "53", protocol: ANY}]
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toFQDNs:
+        - matchName: git.tomlab.fr
+      toPorts:
+        - ports: [{port: "443", protocol: TCP}]
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": forgejo
+            app: forgejo
+      toPorts:
+        - ports: [{port: "3000", protocol: TCP}]
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: woodpecker-db-isolation
+spec:
+  endpointSelector:
+    matchLabels:
+      app: woodpecker-db
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: woodpecker
+      toPorts:
+        - ports: [{port: "5432", protocol: TCP}]
+  egressDeny:
+    - toEntities: [all]

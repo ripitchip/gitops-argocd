@@ -1,0 +1,210 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: woodpecker-db
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: woodpecker-db
+  template:
+    metadata:
+      labels:
+        app: woodpecker-db
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: woodpecker-db
+          image: docker.io/library/postgres:17.9-bookworm
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: "woodpecker"
+            - name: POSTGRES_USER
+              value: "woodpecker"
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: woodpecker-secrets
+                  key: db-password
+            - name: PGDATA
+              value: "/var/lib/postgresql/data/pgdata"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          readinessProbe:
+            exec:
+              command: [pg_isready, -h, "127.0.0.1", -U, woodpecker, -d, woodpecker]
+            periodSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: woodpecker-db
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: woodpecker-db
+spec:
+  selector:
+    app: woodpecker-db
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: woodpecker
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: woodpecker
+  template:
+    metadata:
+      labels:
+        app: woodpecker
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: woodpecker
+          image: docker.io/woodpeckerci/woodpecker-server:v3.21.0
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: woodpecker-secrets
+                  key: db-password
+            - name: WOODPECKER_HOST
+              value: "https://ci.tomlab.fr"
+            - name: WOODPECKER_FORGEJO
+              value: "true"
+            - name: WOODPECKER_FORGEJO_URL
+              value: "https://git.tomlab.fr"
+            - name: WOODPECKER_OPEN
+              value: "false"
+            - name: WOODPECKER_DATABASE_DRIVER
+              value: "postgres"
+            - name: WOODPECKER_DATABASE_DATASOURCE
+              value: "postgres://woodpecker:$(DB_PASSWORD)@woodpecker-db:5432/woodpecker?sslmode=disable"
+            - name: WOODPECKER_GRPC_ADDR
+              value: ":9000"
+            - name: WOODPECKER_FORGEJO_CLIENT
+              valueFrom:
+                secretKeyRef:
+                  name: woodpecker-secrets
+                  key: forgejo-client
+            - name: WOODPECKER_FORGEJO_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: woodpecker-secrets
+                  key: forgejo-secret
+            - name: WOODPECKER_AGENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: woodpecker-secrets
+                  key: agent-secret
+            - name: WOODPECKER_ADMIN
+              valueFrom:
+                secretKeyRef:
+                  name: woodpecker-secrets
+                  key: admin-user
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/woodpecker
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: woodpecker
+spec:
+  selector:
+    app: woodpecker
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: woodpecker
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    ingress.cilium.io/loadbalancer-mode: shared
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  ingressClassName: cilium
+  tls:
+    - hosts: [ci.tomlab.fr]
+      secretName: woodpecker-tls
+  rules:
+    - host: ci.tomlab.fr
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: woodpecker
+                port:
+                  name: http

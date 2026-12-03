@@ -18,6 +18,8 @@ resources:
   - 03-apps/finance-scrapper-app-definition.yaml
   - 03-apps/opencloud
   - 03-apps/ai/ai-app-definition.yaml
+  - 03-apps/forgejo/forgejo-app-definition.yaml
+  - 03-apps/woodpecker/woodpecker-app-definition.yaml
   - 03-apps/icons-app-definition.yaml
   - 03-apps/jellyseerr-app-definition.yaml
   - 03-apps/prowlarr-app-definition.yaml
