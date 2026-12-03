@@ -36,6 +36,27 @@ data:
           mode: responses
         litellm_params:
           model: chatgpt/gpt-6-luna
+      # Explicit allowlist; never forward arbitrary OpenRouter model IDs.
+      - model_name: or-gemma-4-31b-free
+        litellm_params:
+          model: openrouter/google/gemma-4-31b-it:free
+          api_key: os.environ/OPENROUTER_API_KEY
+      - model_name: or-nemotron-3-ultra-free
+        litellm_params:
+          model: openrouter/nvidia/nemotron-3-ultra-550b-a55b:free
+          api_key: os.environ/OPENROUTER_API_KEY
+      - model_name: or-nemotron-3.5-super-vl-free
+        litellm_params:
+          model: openrouter/nvidia/nemotron-3.5-super-vl:free
+          api_key: os.environ/OPENROUTER_API_KEY
+      - model_name: or-deepseek-v4-pro
+        litellm_params:
+          model: openrouter/deepseek/deepseek-v4-pro
+          api_key: os.environ/OPENROUTER_API_KEY
+      - model_name: or-deepseek-v4.1-flash
+        litellm_params:
+          model: openrouter/deepseek/deepseek-v4.1-flash
+          api_key: os.environ/OPENROUTER_API_KEY
 
     general_settings:
       master_key: os.environ/LITELLM_MASTER_KEY
@@ -78,7 +99,7 @@ spec:
   template:
     metadata:
       annotations:
-        litellm.tomlab.fr/config-revision: "gpt-6.2-sol-astra-luna"
+        litellm.tomlab.fr/config-revision: "openrouter-allowlist-v1"
       labels:
         app: litellm
     spec:
@@ -103,6 +124,11 @@ spec:
                 secretKeyRef:
                   name: llm-secrets
                   key: litellm-master-key
+            - name: OPENROUTER_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: llm-secrets
+                  key: openrouter-api-key
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:

@@ -1,6 +1,6 @@
 # llama.cpp et LiteLLM
 
-`llama.cpp` sert un seul GGUF (`bartowski/gemma-4-12B-it-GGUF:Q5_K_M`) sur un GPU NVIDIA. LiteLLM l’expose sous `local-gemma` et expose séparément `gpt-6.2-sol`, `gpt-6.2-astra` et `gpt-6-luna` via OAuth Codex, sans OpenRouter. Le gateway conserve le SSO Keycloak, la base PostgreSQL et les clés virtuelles en libre-service. Open WebUI garde son URL et ses données ; Open WebUI utilise une clé virtuelle limitée à `local-gemma`. L’IA reste désactivée dans Sure, qui ne dépend pas de LiteLLM.
+`llama.cpp` sert un seul GGUF (`bartowski/gemma-4-12B-it-GGUF:Q5_K_M`) sur un GPU NVIDIA. LiteLLM l’expose sous `local-gemma` et expose séparément `gpt-6.2-sol`, `gpt-6.2-astra` et `gpt-6-luna` via OAuth Codex, ainsi qu’une liste explicite de modèles OpenRouter. Le gateway conserve le SSO Keycloak, la base PostgreSQL et les clés virtuelles en libre-service. Open WebUI garde son URL et ses données ; Open WebUI utilise une clé virtuelle limitée à `local-gemma`. L’IA reste désactivée dans Sure, qui ne dépend pas de LiteLLM.
 
 ## Préparer le déploiement
 
@@ -24,6 +24,18 @@
 
    L’ExternalSecret de la clé WebUI est volontairement dans une vague postérieure à LiteLLM, pour permettre ce bootstrap sans donner la master key à WebUI. Attendre la réconciliation External Secrets avant de tester les applications.
 5. Vérifier le SSO de `https://llm.tomlab.fr`, puis que `/v1/models` ne liste que `local-gemma` avec une clé virtuelle. Tester une requête depuis Open WebUI.
+
+## Activer OpenRouter
+
+Avant la synchronisation, ajouter `openrouter-api-key` au secret Vault existant (`OPENROUTER_API_KEY` doit être chargé localement, sans être commité) :
+
+```bash
+vault kv patch secret/llm-secrets openrouter-api-key="$OPENROUTER_API_KEY"
+```
+
+Le champ est requis par `llm-secrets-sync`. Le catalogue LiteLLM contient `or-gemma-4-31b-free`, `or-nemotron-3-ultra-free`, `or-nemotron-3.5-super-vl-free`, `or-deepseek-v4-pro` et `or-deepseek-v4.1-flash`. Les deux DeepSeek sont payants ; les variantes `:free` sont soumises aux quotas et à la disponibilité OpenRouter. Pas de wildcard ni de bascule vers une variante payante.
+
+Après synchronisation, créer une clé virtuelle LiteLLM dédiée avec les seuls alias voulus et tester `/v1/chat/completions`. Garder la clé partagée Open WebUI sur `local-gemma` et vérifier les clés existantes ayant accès à tous les modèles avant d’activer des routes payantes.
 
 ## Activer l’abonnement ChatGPT dans Kubernetes
 
