@@ -123,6 +123,8 @@ spec:
         - ports: [{ port: "5432", protocol: TCP }]
     - toFQDNs:
         - matchName: auth.tomlab.fr
+        - matchName: auth.openai.com
+        - matchName: chatgpt.com
       toPorts:
         - ports: [{ port: "443", protocol: TCP }]
 ---

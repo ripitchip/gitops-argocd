@@ -1,6 +1,6 @@
 # llama.cpp et LiteLLM
 
-`llama.cpp` sert un seul GGUF (`bartowski/gemma-4-12B-it-GGUF:Q5_K_M`) sur un GPU NVIDIA. LiteLLM l’expose sous `local-gemma`, sans OpenRouter. Le gateway conserve le SSO Keycloak, la base PostgreSQL et les clés virtuelles en libre-service. Open WebUI garde son URL et ses données ; Open WebUI utilise une clé virtuelle limitée à `local-gemma`. L’IA reste désactivée dans Sure, qui ne dépend pas de LiteLLM.
+`llama.cpp` sert un seul GGUF (`bartowski/gemma-4-12B-it-GGUF:Q5_K_M`) sur un GPU NVIDIA. LiteLLM l’expose sous `local-gemma` et expose séparément `chatgpt-abonnement` via OAuth Codex, sans OpenRouter. Le gateway conserve le SSO Keycloak, la base PostgreSQL et les clés virtuelles en libre-service. Open WebUI garde son URL et ses données ; Open WebUI utilise une clé virtuelle limitée à `local-gemma`. L’IA reste désactivée dans Sure, qui ne dépend pas de LiteLLM.
 
 ## Préparer le déploiement
 
@@ -24,6 +24,27 @@
 
    L’ExternalSecret de la clé WebUI est volontairement dans une vague postérieure à LiteLLM, pour permettre ce bootstrap sans donner la master key à WebUI. Attendre la réconciliation External Secrets avant de tester les applications.
 5. Vérifier le SSO de `https://llm.tomlab.fr`, puis que `/v1/models` ne liste que `local-gemma` avec une clé virtuelle. Tester une requête depuis Open WebUI.
+
+## Activer l’abonnement ChatGPT dans Kubernetes
+
+**À faire avant de pousser le changement** : l’application `ai` est en auto-sync. Sans le champ Vault ou le répertoire NFS, la synchronisation peut rester bloquée avant la mise à jour de LiteLLM. Le SSO Keycloak ne change pas.
+
+1. Vérifier que l’abonnement inclut Codex, que `gpt-6.1-sol` est accessible au compte et que l’image LiteLLM déployée prend en charge `chatgpt/`. Sinon, adapter `litellm.yaml` avec un modèle Codex accessible. Activer la connexion par code d’appareil dans les paramètres de sécurité ChatGPT (ou via l’administrateur du workspace).
+2. Depuis un terminal avec une version compatible de `litellm[proxy]`, effectuer la connexion. Le Job Kubernetes ne fait pas la connexion interactive : il initialise le volume avec le fichier obtenu ici.
+
+   ```sh
+   umask 077
+   python -c 'from litellm.llms.chatgpt.authenticator import Authenticator; Authenticator().get_access_token()'
+   # Après avoir validé le code dans le navigateur :
+   vault kv patch secret/llm-secrets chatgpt-auth-json=@"$HOME/.config/litellm/chatgpt/auth.json"
+   ```
+
+   Ne pas afficher ni committer `auth.json`. Ne pas partager le code affiché par la commande.
+3. Sur TrueNAS, préparer `/mnt/data/k8s-cluster/pvc-volumes/ai-litellm-chatgpt`, accessible via le même export NFS, avec le propriétaire numérique `59557:59557` et le mode `0700`. Ce volume contient des jetons OAuth actifs : restreindre aussi l’accès côté serveur NFS et aux sauvegardes.
+4. Lancer une **synchronisation complète** de `ai` (une synchronisation sélective ne lance pas les hooks). External Secrets crée `litellm-chatgpt-auth`, puis `job/litellm-chatgpt-prepare` copie le fichier sur le PVC avant le démarrage du Deployment. Lors des synchronisations suivantes, le Job conserve le fichier actif, car LiteLLM y renouvelle les jetons. Le fichier du PVC est la copie de référence après le premier renouvellement ; la copie Vault sert uniquement à l’amorçage.
+5. Créer une clé virtuelle dédiée au seul modèle `chatgpt-abonnement` et tester `POST https://llm.tomlab.fr/v1/responses` avec `{"model":"chatgpt-abonnement","input":[{"role":"user","content":"Réponds simplement OK"}]}`. La clé partagée d’Open WebUI et les nouveaux utilisateurs SSO restent limités à `local-gemma` par leur configuration actuelle. Ne pas élargir une clé partagée sans accepter que ses utilisateurs consomment le quota du compte ChatGPT connecté. Vérifier aussi les clés existantes non restreintes.
+
+Si la session OAuth est révoquée ou que le renouvellement échoue, refaire l’étape 2, attendre la mise à jour du Secret Kubernetes, puis organiser une maintenance : arrêter LiteLLM (en tenant compte de l’auto-sync), retirer uniquement l’ancien `auth.json` du PVC et relancer une synchronisation complète pour que le Job réamorce le fichier. Ne pas supprimer le PVC ni restaurer une vieille copie de jetons comme méthode de renouvellement.
 
 ## GPU NVIDIA sur Talos
 

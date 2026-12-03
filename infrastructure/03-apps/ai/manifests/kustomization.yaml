@@ -8,6 +8,7 @@ resources:
   - storage.yaml
   - llamacpp.yaml
   - litellm.yaml
+  - litellm-chatgpt.yaml
   - litellm-postgres-prepare.yaml
   - litellm-postgres.yaml
   - llm-secrets.yaml

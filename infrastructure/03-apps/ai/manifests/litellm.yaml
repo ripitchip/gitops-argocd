@@ -21,6 +21,11 @@ data:
           model: openai/gemma-4-12b-it
           api_base: http://llamacpp.ai.svc.cluster.local:8080/v1
           api_key: "sk-no-key-required"
+      - model_name: chatgpt-abonnement
+        model_info:
+          mode: responses
+        litellm_params:
+          model: chatgpt/gpt-6.1-sol
 
     general_settings:
       master_key: os.environ/LITELLM_MASTER_KEY
@@ -90,6 +95,8 @@ spec:
                   key: DATABASE_URL
             - name: HOME
               value: /tmp
+            - name: CHATGPT_TOKEN_DIR
+              value: /tokens/chatgpt
             - name: PROXY_BASE_URL
               value: https://llm.tomlab.fr
             - name: GENERIC_CLIENT_ID
@@ -132,6 +139,8 @@ spec:
             - name: config
               mountPath: /app/config.yaml
               subPath: config.yaml
+            - name: chatgpt-tokens
+              mountPath: /tokens/chatgpt
           readinessProbe:
             httpGet:
               path: /health/readiness
@@ -155,3 +164,6 @@ spec:
         - name: config
           configMap:
             name: litellm-config
+        - name: chatgpt-tokens
+          persistentVolumeClaim:
+            claimName: litellm-chatgpt-pvc

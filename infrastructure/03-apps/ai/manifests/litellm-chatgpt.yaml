@@ -1,0 +1,126 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: ai-litellm-chatgpt-pv
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: truenas-nfs
+  claimRef:
+    namespace: ai
+    name: litellm-chatgpt-pvc
+  mountOptions: [nfsvers=4.1, hard]
+  nfs:
+    server: "10.0.40.10"
+    path: /mnt/data/k8s-cluster/pvc-volumes/ai-litellm-chatgpt
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: litellm-chatgpt-pvc
+  namespace: ai
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  storageClassName: truenas-nfs
+  volumeName: ai-litellm-chatgpt-pv
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: litellm-chatgpt-auth-sync
+  namespace: ai
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: vault-backend
+    kind: SecretStore
+  target:
+    name: litellm-chatgpt-auth
+  data:
+    - secretKey: auth.json
+      remoteRef:
+        key: llm-secrets
+        property: chatgpt-auth-json
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: litellm-chatgpt-prepare
+  namespace: ai
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/sync-wave: "6"
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 180
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 59557
+        runAsGroup: 59557
+        fsGroup: 59557
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: prepare
+          image: docker.io/library/busybox:1.36
+          command:
+            - sh
+            - -ec
+            - |
+              umask 077
+              auth=/tokens/auth.json
+              test -w /tokens || { echo 'Volume OAuth non inscriptible' >&2; exit 1; }
+              if [ -e "$auth" ] || [ -L "$auth" ]; then
+                if [ ! -L "$auth" ] && [ -f "$auth" ] && [ -s "$auth" ] && [ -w "$auth" ]; then
+                  exit 0
+                fi
+                echo 'Fichier OAuth existant invalide ou non inscriptible' >&2
+                exit 1
+              fi
+              test -s /bootstrap/auth.json || { echo 'Secret OAuth vide' >&2; exit 1; }
+              tmp=$(mktemp /tokens/.auth.XXXXXX)
+              trap 'rm -f "$tmp"' EXIT
+              cp /bootstrap/auth.json "$tmp"
+              chmod 0600 "$tmp"
+              mv "$tmp" "$auth"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          volumeMounts:
+            - name: tokens
+              mountPath: /tokens
+            - name: bootstrap
+              mountPath: /bootstrap
+              readOnly: true
+      volumes:
+        - name: tokens
+          persistentVolumeClaim:
+            claimName: litellm-chatgpt-pvc
+        - name: bootstrap
+          secret:
+            secretName: litellm-chatgpt-auth
+            defaultMode: 0440
