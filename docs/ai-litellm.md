@@ -5,7 +5,7 @@
 ## Préparer le déploiement
 
 1. Vérifier la capacité du GPU (le manifeste reprend le contexte de 65 536 tokens du setup OKD), ainsi que le DNS/TLS de `llm.tomlab.fr`. Si OKD utilise toujours ce nom, décider vers quel cluster le faire pointer avant la bascule. Dans Keycloak, créer ou vérifier le client confidentiel `litellm` avec `https://llm.tomlab.fr/sso/callback`. Pour reprendre le mapping OKD, exposer le claim `litellm_role` ; réserver `proxy_admin` au groupe admin, et laisser les autres comptes en `internal_user`.
-2. Sur le serveur NFS `10.0.40.10`, sous `/mnt/data/k8s-cluster/pvc-volumes`, préparer les répertoires `ai-llm-cache` (`56178:56178`) et `ai-litellm-db` (`43374:43374`) avec écriture pour leurs propriétaires. Sauvegarder puis transférer la propriété des données **existantes** de `ai-open-webui-data` à `56160:56160` pendant que le workload est à l’arrêt. Appliquer ces permissions côté serveur NFS, pas avec un initContainer root (qui peut être bloqué par `root_squash`). L’image PostgreSQL Debian `15-bookworm` utilise `nss_wrapper` pour initialiser la base avec un UID arbitraire, contrairement à l’image Alpine de référence. Le volume Ollama est conservé pour le retour arrière.
+2. Sur le serveur NFS `10.0.40.10`, sous `/mnt/data/k8s-cluster/pvc-volumes`, préparer `ai-llm-cache` (`56178:56178`) et conserver le volume `ai-litellm-db` existant. Sauvegarder puis transférer la propriété des données **existantes** de `ai-open-webui-data` à `56160:56160` pendant que le workload est à l’arrêt. Le volume Ollama est conservé pour le retour arrière.
 3. Autoriser `ai-role` à lire `secret/data/llm-secrets` dans Vault en conservant ses permissions existantes. Créer le secret initial, sans réutiliser les identifiants de production OKD par accident :
 
    ```sh
@@ -24,6 +24,31 @@
 
    L’ExternalSecret de la clé WebUI est volontairement dans une vague postérieure à LiteLLM, pour permettre ce bootstrap sans donner la master key à WebUI. Attendre la réconciliation External Secrets avant de tester les applications.
 5. Vérifier le SSO de `https://llm.tomlab.fr`, puis que `/v1/models` ne liste que `local-gemma` avec une clé virtuelle. Tester une requête depuis Open WebUI.
+
+## PostgreSQL : `data directory has wrong ownership`
+
+La sonde `pg_isready` échoue parce que PostgreSQL quitte avant d’écouter. Vérifier la dernière tentative avec `kubectl -n ai logs deployment/litellm-postgres -c postgres --previous`.
+
+Sur TrueNAS (`10.0.40.10`), vérifier le propriétaire numérique du répertoire exporté et de `pgdata` (si présent) :
+
+```sh
+DB=/mnt/data/k8s-cluster/pvc-volumes/ai-litellm-db
+ls -ldn "$DB" "$DB/pgdata"
+```
+
+Le manifeste utilise `43374:43374`. Si un pod de diagnostic non-root montant le PVC en lecture seule voit `0:0`, comparer avec `ls -ldn` sur TrueNAS : vérifier que le partage NFS effectivement utilisé ne remappe pas les requêtes de ce pod via **Mapall**. Si TrueNAS affiche `43374:43374` mais pas le pod, vérifier le mappage d'identités NFSv4 plutôt que de refaire le `chown`. Ne pas modifier le mapping d’un partage parent utilisé par d’autres applications sans vérifier l’impact. **Maproot** ne concerne que les requêtes de root et n’a pas à être désactivé pour ce pod.
+
+Si le propriétaire est incorrect, mettre PostgreSQL à l’arrêt (tenir compte de l’auto-sync Argo CD), sauvegarder les données, puis corriger **sur TrueNAS** :
+
+```sh
+chown 43374:43374 "$DB"
+if [ -d "$DB/pgdata" ]; then
+  chown -R 43374:43374 "$DB/pgdata"
+  chmod 0700 "$DB/pgdata"
+fi
+```
+
+Comme Sure, Miniflux et Kutt, LiteLLM prépare le volume avec un initContainer `fix-permissions`. Si le pod reste en `Init:Error`, vérifier `kubectl -n ai logs deployment/litellm-postgres -c fix-permissions` : un `chown` refusé ou un propriétaire inattendu indique que les règles NFS doivent encore être vérifiées. Ne pas supprimer le PVC ni `pgdata`.
 
 ## UID/GID
 
