@@ -1,0 +1,120 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ollama
+  namespace: ai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ollama-embeddings
+  template:
+    metadata:
+      labels:
+        app: ollama-embeddings
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: ollama
+          image: ollama/ollama:0.13.5
+          command: [/bin/sh, -ec]
+          args:
+            - |
+              export OLLAMA_HOST=127.0.0.1:11434
+              ollama serve &
+              server=$!
+              trap 'kill "$server" 2>/dev/null || true' EXIT
+              until ollama list >/dev/null 2>&1; do
+                kill -0 "$server"
+                sleep 1
+              done
+              ollama pull nomic-embed-text
+              kill "$server"
+              wait "$server" || true
+              trap - EXIT
+              export OLLAMA_HOST=0.0.0.0:11434
+              exec ollama serve
+          env:
+            - name: HOME
+              value: /models
+            - name: OLLAMA_MODELS
+              value: /models/store
+            - name: OLLAMA_MAX_LOADED_MODELS
+              value: "1"
+          ports:
+            - name: http
+              containerPort: 11434
+          startupProbe:
+            httpGet:
+              path: /api/tags
+              port: http
+            periodSeconds: 5
+            failureThreshold: 120
+          readinessProbe:
+            httpGet:
+              path: /api/tags
+              port: http
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          volumeMounts:
+            - name: models
+              mountPath: /models
+      volumes:
+        - name: models
+          emptyDir:
+            sizeLimit: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ollama
+  namespace: ai
+spec:
+  selector:
+    app: ollama-embeddings
+  ports:
+    - name: http
+      port: 11434
+      targetPort: http
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ollama-embeddings
+  namespace: ai
+spec:
+  endpointSelector:
+    matchLabels:
+      app: ollama-embeddings
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: navidrome
+            k8s:app: subwave-backend
+      toPorts:
+        - ports:
+            - port: "11434"
+              protocol: TCP
+  egress:
+    - toEntities: [world]
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

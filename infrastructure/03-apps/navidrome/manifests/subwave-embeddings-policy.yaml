@@ -1,0 +1,18 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: subwave-embeddings
+  namespace: navidrome
+spec:
+  endpointSelector:
+    matchLabels:
+      app: subwave-backend
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            k8s:app: ollama-embeddings
+      toPorts:
+        - ports:
+            - port: "11434"
+              protocol: TCP

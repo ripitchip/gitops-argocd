@@ -7,6 +7,7 @@ resources:
   - baseline-network-policy.yaml
   - storage.yaml
   - llamacpp.yaml
+  - ollama.yaml
   - litellm.yaml
   - litellm-chatgpt.yaml
   - litellm-postgres-prepare.yaml

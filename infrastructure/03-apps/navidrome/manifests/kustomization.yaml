@@ -19,3 +19,4 @@ resources:
   - subwave-entrypoint.yaml
   - subwave-ingress.yaml
   - subwave-policy.yaml
+  - subwave-embeddings-policy.yaml
