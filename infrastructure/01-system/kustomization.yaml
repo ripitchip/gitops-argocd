@@ -1,6 +1,7 @@
 resources:
   - cilium/release.yaml
   - cilium/l2-policy.yaml
+  - nvidia/device-plugin.yaml
   - external-secrets
   - vault/vault-app-definition.yaml
   - argocd

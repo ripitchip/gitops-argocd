@@ -41,6 +41,7 @@ spec:
         app: llamacpp
     spec:
       serviceAccountName: llamacpp
+      runtimeClassName: nvidia
       securityContext:
         runAsNonRoot: true
         runAsUser: 56178

@@ -25,6 +25,12 @@
    L’ExternalSecret de la clé WebUI est volontairement dans une vague postérieure à LiteLLM, pour permettre ce bootstrap sans donner la master key à WebUI. Attendre la réconciliation External Secrets avant de tester les applications.
 5. Vérifier le SSO de `https://llm.tomlab.fr`, puis que `/v1/models` ne liste que `local-gemma` avec une clé virtuelle. Tester une requête depuis Open WebUI.
 
+## GPU NVIDIA sur Talos
+
+Sur le worker GPU, utiliser une image Talos avec les extensions `nvidia-open-gpu-kernel-modules-production` et `nvidia-container-toolkit-production`, et charger `nvidia` et `nvidia_uvm` via `machine.kernel.modules`. Le DaemonSet GitOps `nvidia-device-plugin` ne cible que les nœuds portant le label de l’extension toolkit. Il expose `nvidia.com/gpu` ; `llamacpp` utilise la `RuntimeClass` `nvidia` pour recevoir le GPU alloué.
+
+Si le pod est planifié mais affiche `FailedMount` sur `ai-llm-cache-pv`, vérifier que `/mnt/data/k8s-cluster/pvc-volumes/ai-llm-cache` existe et est visible dans l’export NFS depuis le worker.
+
 ## PostgreSQL : `data directory has wrong ownership`
 
 La sonde `pg_isready` échoue parce que PostgreSQL quitte avant d’écouter. Vérifier la dernière tentative avec `kubectl -n ai logs deployment/litellm-postgres -c postgres --previous`.
