@@ -47,7 +47,7 @@ spec:
             - name: BYPASS_MODEL_ACCESS_CONTROL
               value: "true"
             - name: WEBUI_URL
-              value: "https://ai.foobarbaz.fr"
+              value: "https://chat.tomlab.fr"
             - name: WEBUI_SECRET_KEY
               valueFrom:
                 secretKeyRef:
@@ -69,7 +69,7 @@ spec:
             - name: OPENID_PROVIDER_URL
               value: "https://auth.tomlab.fr/realms/foobarbaz/.well-known/openid-configuration"
             - name: OPENID_REDIRECT_URI
-              value: "https://ai.foobarbaz.fr/oauth/oidc/callback"
+              value: "https://chat.tomlab.fr/oauth/oidc/callback"
             - name: OAUTH_SCOPES
               value: "openid email profile"
             - name: ENABLE_OAUTH_ID_TOKEN_COOKIE

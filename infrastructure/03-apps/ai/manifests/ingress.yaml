@@ -10,10 +10,10 @@ spec:
   ingressClassName: cilium
   tls:
     - hosts:
-        - ai.foobarbaz.fr
+        - chat.tomlab.fr
       secretName: ai-open-webui-tls
   rules:
-    - host: ai.foobarbaz.fr
+    - host: chat.tomlab.fr
       http:
         paths:
           - path: /
