@@ -30,7 +30,18 @@ spec:
             app: ghostfolio-redis
       toPorts:
         - ports: [{port: "6379", protocol: TCP}]
+    # The canonical issuer can be reached through the shared Cilium ingress.
+    - toEntities: [ingress]
+      toPorts:
+        - ports: [{port: "443", protocol: TCP}]
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": auth
+            app: keycloak
+      toPorts:
+        - ports: [{port: "8080", protocol: TCP}]
     - toFQDNs:
+        - matchName: auth.tomlab.fr
         - matchName: finance.yahoo.com
         - matchPattern: "*.finance.yahoo.com"
         - matchName: fc.yahoo.com

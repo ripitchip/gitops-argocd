@@ -50,6 +50,17 @@ spec:
           env:
             - name: ROOT_URL
               value: https://ghostfolio.tomlab.fr
+            - name: ENABLE_FEATURE_AUTH_OIDC
+              value: "true"
+            - name: OIDC_ISSUER
+              value: https://auth.tomlab.fr/realms/foobarbaz
+            - name: OIDC_CLIENT_ID
+              value: ghostfolio
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: ghostfolio-oidc
+                  key: client-secret
             - name: REDIS_HOST
               value: ghostfolio-redis
             - name: DATABASE_URL
