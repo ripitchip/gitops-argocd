@@ -1,0 +1,74 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ghostfolio-app
+spec:
+  endpointSelector:
+    matchLabels:
+      app: ghostfolio
+  ingress:
+    - fromEntities: [ingress]
+      toPorts:
+        - ports: [{port: "3333", protocol: TCP}]
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": kube-system
+            "k8s:k8s-app": kube-dns
+      toPorts:
+        - ports: [{port: "53", protocol: ANY}]
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toEndpoints:
+        - matchLabels:
+            app: ghostfolio-db
+      toPorts:
+        - ports: [{port: "5432", protocol: TCP}]
+    - toEndpoints:
+        - matchLabels:
+            app: ghostfolio-redis
+      toPorts:
+        - ports: [{port: "6379", protocol: TCP}]
+    - toFQDNs:
+        - matchName: finance.yahoo.com
+        - matchPattern: "*.finance.yahoo.com"
+        - matchName: fc.yahoo.com
+        - matchName: guce.yahoo.com
+        - matchName: consent.yahoo.com
+      toPorts:
+        - ports: [{port: "443", protocol: TCP}]
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ghostfolio-db
+spec:
+  endpointSelector:
+    matchLabels:
+      app: ghostfolio-db
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: ghostfolio
+      toPorts:
+        - ports: [{port: "5432", protocol: TCP}]
+  egressDeny:
+    - toEntities: [all]
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ghostfolio-redis
+spec:
+  endpointSelector:
+    matchLabels:
+      app: ghostfolio-redis
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app: ghostfolio
+      toPorts:
+        - ports: [{port: "6379", protocol: TCP}]
+  egressDeny:
+    - toEntities: [all]
