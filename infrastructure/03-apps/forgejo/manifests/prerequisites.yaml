@@ -64,6 +64,10 @@ spec:
       remoteRef:
         key: forgejo
         property: jwt-secret
+    - secretKey: oidc-client-secret
+      remoteRef:
+        key: forgejo
+        property: oidc-client-secret
 ---
 apiVersion: v1
 kind: PersistentVolume
@@ -78,7 +82,8 @@ spec:
   claimRef:
     namespace: forgejo
     name: forgejo-db
-  mountOptions: [nfsvers=4.1, hard]
+  # Keep the dedicated export separate from cached parent-export mounts.
+  mountOptions: [nfsvers=4.1, hard, nosharecache]
   nfs:
     server: 10.0.40.10
     path: /mnt/data/k8s-cluster/pvc-volumes/forgejo-db

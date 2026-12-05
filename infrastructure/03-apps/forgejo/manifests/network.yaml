@@ -27,6 +27,7 @@ spec:
               - matchPattern: "*"
     - toFQDNs:
         - matchName: ci.tomlab.fr
+        - matchName: auth.tomlab.fr
       toPorts:
         - ports: [{port: "443", protocol: TCP}]
     - toEndpoints:

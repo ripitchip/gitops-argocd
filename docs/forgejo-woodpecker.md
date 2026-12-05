@@ -8,6 +8,19 @@ Forgejo (`git.tomlab.fr`) héberge les dépôts privés, en HTTPS uniquement. Wo
 - Créer les rôles Vault Kubernetes `forgejo-role` et `woodpecker-role`. Lier chacun au seul service account `vault-auth` de son namespace et à une policy `read` sur son seul chemin `secret/data/forgejo` ou `secret/data/woodpecker`.
 - Dans `secret/forgejo`, définir `db-password`, `internal-token`, `secret-key` et `jwt-secret` avec des valeurs uniques. Utiliser les générateurs `forgejo generate secret INTERNAL_TOKEN`, `forgejo generate secret SECRET_KEY` et `forgejo generate secret JWT_SECRET` pour les trois secrets Forgejo. Ne pas commiter les valeurs.
 
+## Dépannage : PostgreSQL refuse le propriétaire de `pgdata`
+
+Si la sonde indique `127.0.0.1:5432 - no response`, consulter `kubectl -n forgejo logs deploy/forgejo-db` (ou ajouter `--previous` après un redémarrage). Avec `data directory ... has wrong ownership`, PostgreSQL s'arrête avant d'écouter : le processus tourne en `999:999` et doit voir `pgdata` appartenir à l'UID `999`.
+
+Sur TrueNAS, vérifier les propriétaires numériques :
+
+```sh
+p=/mnt/data/k8s-cluster/pvc-volumes/forgejo-db
+ls -ldn "$p" "$p/pgdata"
+```
+
+Si les répertoires sont réellement mal attribués, corriger leur propriétaire sur TrueNAS (`chown 999:999 "$p" "$p/pgdata"` si les deux existent et sont concernés). Si TrueNAS affiche déjà `999:999` mais qu'un pod montant le PVC voit un autre UID, vérifier le partage dédié effectivement utilisé, sa configuration **Mapall** et le mappage d'identités NFSv4. Ne pas modifier l'export parent partagé, ni supprimer `pgdata` ou le PVC. Une fois la base `Ready`, vérifier que la synchronisation Argo CD passe à la vague Forgejo.
+
 ## Bootstrap
 
 1. Vérifier les DNS et la résolution de `git.tomlab.fr` et `ci.tomlab.fr` depuis le cluster. Synchroniser `forgejo`, vérifier les deux Deployments et le certificat TLS.
