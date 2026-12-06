@@ -1,7 +1,10 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: woodpecker
+# Namespaces are explicit: the agent and its jobs must stay separate.
 resources:
   - prerequisites.yaml
   - workloads.yaml
   - network.yaml
+  - agent.yaml
+  - jobs.yaml
+  - workspace.yaml

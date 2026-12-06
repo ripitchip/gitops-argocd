@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: woodpecker-db
+  namespace: woodpecker
   annotations:
     argocd.argoproj.io/sync-wave: "1"
 spec:
@@ -72,6 +73,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: woodpecker-db
+  namespace: woodpecker
 spec:
   selector:
     app: woodpecker-db
@@ -84,6 +86,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: woodpecker
+  namespace: woodpecker
   annotations:
     argocd.argoproj.io/sync-wave: "2"
 spec:
@@ -116,6 +119,8 @@ spec:
           ports:
             - name: http
               containerPort: 8000
+            - name: grpc
+              containerPort: 9000
           env:
             - name: DB_PASSWORD
               valueFrom:
@@ -179,6 +184,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: woodpecker
+  namespace: woodpecker
 spec:
   selector:
     app: woodpecker
@@ -186,11 +192,15 @@ spec:
     - name: http
       port: 8000
       targetPort: http
+    - name: grpc
+      port: 9000
+      targetPort: grpc
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: woodpecker
+  namespace: woodpecker
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
     ingress.cilium.io/loadbalancer-mode: shared

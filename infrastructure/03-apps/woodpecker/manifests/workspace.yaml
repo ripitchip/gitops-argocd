@@ -1,0 +1,164 @@
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: woodpecker-workspace
+provisioner: tomlab.fr/woodpecker-workspace
+parameters:
+  onDelete: delete
+reclaimPolicy: Delete
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: woodpecker-workspace-root
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes: [ReadWriteMany]
+  storageClassName: ""
+  persistentVolumeReclaimPolicy: Retain
+  claimRef:
+    namespace: woodpecker
+    name: woodpecker-workspace-root
+  mountOptions: [nfsvers=4.1, hard, nosharecache]
+  nfs:
+    server: 10.0.40.10
+    path: /mnt/data/k8s-cluster/pvc-volumes/woodpecker-workspace
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: woodpecker-workspace-root
+  namespace: woodpecker
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: ""
+  volumeName: woodpecker-workspace-root
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: woodpecker-workspace
+  namespace: woodpecker
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: woodpecker-workspace
+rules:
+  - apiGroups: [""]
+    resources: [nodes]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [persistentvolumes]
+    verbs: [get, list, watch, create, delete]
+  - apiGroups: [""]
+    resources: [persistentvolumeclaims]
+    verbs: [get, list, watch]
+  - apiGroups: [storage.k8s.io]
+    resources: [storageclasses]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: woodpecker-workspace
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: woodpecker-workspace
+subjects:
+  - kind: ServiceAccount
+    name: woodpecker-workspace
+    namespace: woodpecker
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: woodpecker-workspace
+  namespace: woodpecker-jobs
+rules:
+  - apiGroups: [""]
+    resources: [persistentvolumeclaims]
+    verbs: [update]
+  - apiGroups: [""]
+    resources: [events]
+    verbs: [create, update, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: woodpecker-workspace
+  namespace: woodpecker-jobs
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: woodpecker-workspace
+subjects:
+  - kind: ServiceAccount
+    name: woodpecker-workspace
+    namespace: woodpecker
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: woodpecker-workspace
+  namespace: woodpecker
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: woodpecker-workspace
+  template:
+    metadata:
+      labels:
+        app: woodpecker-workspace
+    spec:
+      serviceAccountName: woodpecker-workspace
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: provisioner
+          image: registry.k8s.io/sig-storage/nfs-subdir-external-provisioner:v4.0.2
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          env:
+            - name: PROVISIONER_NAME
+              value: tomlab.fr/woodpecker-workspace
+            - name: ENABLE_LEADER_ELECTION
+              value: "false"
+            - name: NFS_SERVER
+              value: 10.0.40.10
+            - name: NFS_PATH
+              value: /mnt/data/k8s-cluster/pvc-volumes/woodpecker-workspace
+          volumeMounts:
+            - name: workspace-root
+              mountPath: /persistentvolumes
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+      volumes:
+        - name: workspace-root
+          persistentVolumeClaim:
+            claimName: woodpecker-workspace-root

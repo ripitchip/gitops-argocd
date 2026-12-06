@@ -2,6 +2,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: woodpecker-isolation
+  namespace: woodpecker
 spec:
   endpointSelector:
     matchLabels:
@@ -10,6 +11,11 @@ spec:
     - fromEntities: [ingress]
       toPorts:
         - ports: [{port: "8000", protocol: TCP}]
+    - fromEndpoints:
+        - matchLabels:
+            app: woodpecker-agent
+      toPorts:
+        - ports: [{port: "9000", protocol: TCP}]
   egress:
     - toEndpoints:
         - matchLabels:
@@ -40,6 +46,7 @@ apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: woodpecker-db-isolation
+  namespace: woodpecker
 spec:
   endpointSelector:
     matchLabels:

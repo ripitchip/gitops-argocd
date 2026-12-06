@@ -11,6 +11,7 @@ apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: vault-auth
+  namespace: woodpecker
   annotations:
     argocd.argoproj.io/sync-wave: "-2"
 automountServiceAccountToken: false
@@ -19,6 +20,7 @@ apiVersion: external-secrets.io/v1
 kind: SecretStore
 metadata:
   name: vault-backend
+  namespace: woodpecker
   annotations:
     argocd.argoproj.io/sync-wave: "-1"
 spec:
@@ -38,6 +40,7 @@ apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: woodpecker-secrets
+  namespace: woodpecker
 spec:
   refreshInterval: 1h
   secretStoreRef:
@@ -92,6 +95,7 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: woodpecker-db
+  namespace: woodpecker
 spec:
   accessModes: [ReadWriteOnce]
   storageClassName: ""
