@@ -10,6 +10,9 @@ spec:
     - fromEntities: [ingress]
       toPorts:
         - ports: [{port: "3000", protocol: TCP}]
+    - fromEntities: [world]
+      toPorts:
+        - ports: [{port: "2222", protocol: TCP}]
   egress:
     - toEndpoints:
         - matchLabels:

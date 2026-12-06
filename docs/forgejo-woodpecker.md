@@ -1,6 +1,6 @@
 # Forgejo et Woodpecker
 
-Forgejo (`git.tomlab.fr`) héberge les dépôts privés, en HTTPS uniquement. Woodpecker (`ci.tomlab.fr`) s'authentifie auprès de Forgejo. Les deux applications Argo CD sont en synchronisation manuelle pour permettre le bootstrap dans le bon ordre.
+Forgejo (`git.tomlab.fr`) héberge les dépôts privés. L'interface web et OAuth restent en HTTPS ; Git peut aussi utiliser SSH sur `ssh.git.tomlab.fr:2222`. Woodpecker (`ci.tomlab.fr`) s'authentifie auprès de Forgejo. Les deux applications Argo CD sont en synchronisation manuelle pour permettre le bootstrap dans le bon ordre.
 
 ## Stockage et Vault
 
@@ -27,7 +27,13 @@ Si les répertoires sont réellement mal attribués, corriger leur propriétaire
 2. Créer le premier compte admin via la CLI Forgejo, depuis un terminal privé : `kubectl -n forgejo exec -it deploy/forgejo -- forgejo admin user create --admin --username <identifiant> --email <email> --random-password`. Récupérer le mot de passe dans ce terminal et le changer après connexion.
 3. Dans les paramètres Forgejo, créer une application OAuth2 confidentielle avec comme URI exacte `https://ci.tomlab.fr/authorize`.
 4. Dans `secret/woodpecker`, définir `forgejo-client`, `forgejo-secret`, `admin-user` (l'identifiant Forgejo autorisé), `agent-secret` et `db-password`. Utiliser pour `db-password` un secret aléatoire compatible URL (par exemple 32 octets encodés en hexadécimal), car il est incorporé au DSN PostgreSQL. L'inscription Woodpecker reste fermée.
-5. Synchroniser `woodpecker`, vérifier TLS et tester la connexion OAuth avec le compte autorisé. Vérifier que les deux services se joignent via leurs URL publiques depuis le cluster avant d'activer des webhooks. Aucun port SSH Forgejo ni port gRPC Woodpecker n'est exposé par les Ingress.
+5. Synchroniser `woodpecker`, vérifier TLS et tester la connexion OAuth avec le compte autorisé. Vérifier que les deux services se joignent via leurs URL publiques depuis le cluster avant d'activer des webhooks. Le port gRPC Woodpecker n'est pas exposé par les Ingress. Le SSH Forgejo utilise un LoadBalancer TCP séparé.
+
+## Accès Git en SSH
+
+1. Synchroniser `forgejo` dans Argo CD et vérifier que `kubectl -n forgejo get svc forgejo-ssh` affiche `10.0.60.201` comme IP externe et `2222/TCP` comme port.
+2. Faire pointer le DNS public `ssh.git.tomlab.fr` vers l'IP publique du routeur (DNS seul, sans proxy HTTP). Rediriger `TCP/2222` sur le routeur vers `10.0.60.201:2222`. Ne pas modifier la redirection HTTPS vers `10.0.60.200`.
+3. Ajouter sa clé publique dans Forgejo, sous **Paramètres → Clés SSH/GPG**, puis tester depuis l'extérieur avec `ssh -T -p 2222 git@ssh.git.tomlab.fr`.
 
 ## Runner et politiques du cluster
 
