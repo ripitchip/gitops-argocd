@@ -89,56 +89,18 @@ spec:
   matchConditions:
     - name: woodpecker-agent
       expression: 'request.userInfo.username == "system:serviceaccount:woodpecker:woodpecker-agent"'
-  variables:
-    - name: runAsNonRoot
-      expression: 'true'
-    - name: runAsUser
-      expression: '1000'
-    - name: runAsGroup
-      expression: '1000'
-    - name: fsGroup
-      expression: '1000'
-    - name: seccompType
-      expression: '"RuntimeDefault"'
-    - name: dropCaps
-      expression: '["ALL"]'
+  variables: []
   mutations:
-    - patchType: ApplyConfiguration
-      applyConfiguration:
+    - patchType: JSONPatch
+      jsonPatch:
         expression: >-
-          Object{spec: Object.spec{
-            serviceAccountName: "woodpecker-job",
-            automountServiceAccountToken: false,
-            securityContext: Object.spec.securityContext{
-              runAsNonRoot: variables.runAsNonRoot,
-              runAsUser: variables.runAsUser,
-              runAsGroup: variables.runAsGroup,
-              fsGroup: variables.fsGroup,
-              seccompProfile: Object.spec.securityContext.seccompProfile{type: variables.seccompType}
-            },
-            containers: object.spec.containers.map(c, Object.spec.containers{
-              name: c.name,
-              securityContext: Object.spec.containers.securityContext{
-                runAsNonRoot: variables.runAsNonRoot,
-                allowPrivilegeEscalation: false,
-                capabilities: Object.spec.containers.securityContext.capabilities{
-                  add: [],
-                  drop: variables.dropCaps
-                }
-              }
-            }),
-            initContainers: has(object.spec.initContainers) ? object.spec.initContainers.map(c, Object.spec.initContainers{
-              name: c.name,
-              securityContext: Object.spec.initContainers.securityContext{
-                runAsNonRoot: variables.runAsNonRoot,
-                allowPrivilegeEscalation: false,
-                capabilities: Object.spec.initContainers.securityContext.capabilities{
-                  add: [],
-                  drop: variables.dropCaps
-                }
-              }
-            }) : []
-          }}
+          [
+            JSONPatch{op: "add", path: "/spec/serviceAccountName", value: "woodpecker-job"},
+            JSONPatch{op: "add", path: "/spec/automountServiceAccountToken", value: false},
+            JSONPatch{op: "add", path: "/spec/securityContext", value: Object.spec.securityContext{runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000, seccompProfile: Object.spec.securityContext.seccompProfile{type: "RuntimeDefault"}}}
+          ] +
+          object.spec.containers.map(c, JSONPatch{op: "add", path: "/spec/containers/" + string(object.spec.containers.indexOf(c)) + "/securityContext", value: Object.spec.containers.securityContext{runAsNonRoot: true, allowPrivilegeEscalation: false, capabilities: Object.spec.containers.securityContext.capabilities{add: [], drop: ["ALL"]}}}) +
+          (has(object.spec.initContainers) ? object.spec.initContainers.map(c, JSONPatch{op: "add", path: "/spec/initContainers/" + string(object.spec.initContainers.indexOf(c)) + "/securityContext", value: Object.spec.initContainers.securityContext{runAsNonRoot: true, allowPrivilegeEscalation: false, capabilities: Object.spec.initContainers.securityContext.capabilities{add: [], drop: ["ALL"]}}}) : [])
 ---
 apiVersion: admissionregistration.k8s.io/v1
 kind: MutatingAdmissionPolicyBinding
