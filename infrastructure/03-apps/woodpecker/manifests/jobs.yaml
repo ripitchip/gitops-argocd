@@ -90,18 +90,18 @@ spec:
     - name: woodpecker-agent
       expression: 'request.userInfo.username == "system:serviceaccount:woodpecker:woodpecker-agent"'
   variables:
-    - name: secctx
-      expression: 'Object.spec.securityContext{
-          runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000,
-          seccompProfile: Object.spec.securityContext.seccompProfile{type: "RuntimeDefault"}
-        }'
-    - name: csecctx
-      expression: 'Object.spec.containers.securityContext{
-          runAsNonRoot: true, allowPrivilegeEscalation: false,
-          capabilities: Object.spec.containers.securityContext.capabilities{drop: ["ALL"]}
-        }'
-    - name: isecctx
-      expression: 'Object.spec.initContainers.map(c, c.securityContext)'
+    - name: runAsNonRoot
+      expression: 'true'
+    - name: runAsUser
+      expression: '1000'
+    - name: runAsGroup
+      expression: '1000'
+    - name: fsGroup
+      expression: '1000'
+    - name: seccompType
+      expression: '"RuntimeDefault"'
+    - name: dropCaps
+      expression: '["ALL"]'
   mutations:
     - patchType: ApplyConfiguration
       applyConfiguration:
@@ -109,16 +109,33 @@ spec:
           Object{spec: Object.spec{
             serviceAccountName: "woodpecker-job",
             automountServiceAccountToken: false,
-            securityContext: variables.secctx,
+            securityContext: Object.spec.securityContext{
+              runAsNonRoot: variables.runAsNonRoot,
+              runAsUser: variables.runAsUser,
+              runAsGroup: variables.runAsGroup,
+              fsGroup: variables.fsGroup,
+              seccompProfile: Object.spec.securityContext.seccompProfile{type: variables.seccompType}
+            },
             containers: object.spec.containers.map(c, Object.spec.containers{
               name: c.name,
-              securityContext: variables.csecctx
+              securityContext: Object.spec.containers.securityContext{
+                runAsNonRoot: variables.runAsNonRoot,
+                allowPrivilegeEscalation: false,
+                capabilities: Object.spec.containers.securityContext.capabilities{
+                  add: [],
+                  drop: variables.dropCaps
+                }
+              }
             }),
             initContainers: has(object.spec.initContainers) ? object.spec.initContainers.map(c, Object.spec.initContainers{
               name: c.name,
               securityContext: Object.spec.initContainers.securityContext{
-                runAsNonRoot: true, allowPrivilegeEscalation: false,
-                capabilities: object.spec.initContainers[0].securityContext.capabilities{drop: ["ALL"]}
+                runAsNonRoot: variables.runAsNonRoot,
+                allowPrivilegeEscalation: false,
+                capabilities: Object.spec.initContainers.securityContext.capabilities{
+                  add: [],
+                  drop: variables.dropCaps
+                }
               }
             }) : []
           }}
