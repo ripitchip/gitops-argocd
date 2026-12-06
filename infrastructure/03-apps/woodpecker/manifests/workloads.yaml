@@ -19,8 +19,9 @@ spec:
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
-        runAsUser: 999
-        runAsGroup: 999
+        runAsUser: 30868
+        runAsGroup: 30868
+        fsGroup: 30868
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -28,6 +29,8 @@ spec:
           image: docker.io/library/postgres:17.9-bookworm
           securityContext:
             runAsNonRoot: true
+            runAsUser: 30868
+            runAsGroup: 30868
             allowPrivilegeEscalation: false
             capabilities:
               drop: [ALL]
