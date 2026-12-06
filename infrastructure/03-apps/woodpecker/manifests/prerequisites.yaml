@@ -82,7 +82,8 @@ spec:
   claimRef:
     namespace: woodpecker
     name: woodpecker-db
-  mountOptions: [nfsvers=4.1, hard]
+  # Keep the dedicated NFS export separate from cached parent-export mounts.
+  mountOptions: [nfsvers=4.1, hard, nosharecache]
   nfs:
     server: 10.0.40.10
     path: /mnt/data/k8s-cluster/pvc-volumes/woodpecker-db
