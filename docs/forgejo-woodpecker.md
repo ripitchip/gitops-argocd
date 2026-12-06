@@ -1,6 +1,6 @@
 # Forgejo et Woodpecker
 
-Forgejo (`git.tomlab.fr`) héberge les dépôts privés. L'interface web et OAuth restent en HTTPS ; Git peut aussi utiliser SSH sur `ssh.git.tomlab.fr:2222`. Woodpecker (`ci.tomlab.fr`) s'authentifie auprès de Forgejo. Les deux applications Argo CD sont en synchronisation manuelle pour permettre le bootstrap dans le bon ordre.
+Forgejo (`git.tomlab.fr`) héberge les dépôts privés. L'interface web et OAuth restent en HTTPS ; Git peut aussi utiliser SSH sur `git.tomlab.fr:2222`. Woodpecker (`ci.tomlab.fr`) s'authentifie auprès de Forgejo. Les deux applications Argo CD sont en synchronisation manuelle pour permettre le bootstrap dans le bon ordre.
 
 ## Stockage et Vault
 
@@ -32,8 +32,8 @@ Si les répertoires sont réellement mal attribués, corriger leur propriétaire
 ## Accès Git en SSH
 
 1. Synchroniser `forgejo` dans Argo CD et vérifier que `kubectl -n forgejo get svc forgejo-ssh` affiche `10.0.60.201` comme IP externe et `2222/TCP` comme port.
-2. Faire pointer le DNS public `ssh.git.tomlab.fr` vers l'IP publique du routeur (DNS seul, sans proxy HTTP). Rediriger `TCP/2222` sur le routeur vers `10.0.60.201:2222`. Ne pas modifier la redirection HTTPS vers `10.0.60.200`.
-3. Ajouter sa clé publique dans Forgejo, sous **Paramètres → Clés SSH/GPG**, puis tester depuis l'extérieur avec `ssh -T -p 2222 git@ssh.git.tomlab.fr`.
+2. Réutiliser le DNS public `git.tomlab.fr` et rediriger `TCP/2222` sur le routeur vers `10.0.60.201:2222`. Ne pas modifier la redirection HTTPS vers `10.0.60.200`.
+3. Ajouter sa clé publique dans Forgejo, sous **Paramètres → Clés SSH/GPG**, puis tester depuis l'extérieur avec `ssh -T -p 2222 git@git.tomlab.fr`.
 
 ## Runner et politiques du cluster
 
