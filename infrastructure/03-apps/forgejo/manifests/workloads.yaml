@@ -156,6 +156,8 @@ spec:
               value: "forgejo"
             - name: FORGEJO__webhook__ALLOWED_HOST_LIST
               value: "ci.tomlab.fr"
+            - name: FORGEJO__repository__MIRROR_ALLOWED_HOST_LIST
+              value: "github.com"
             - name: FORGEJO__actions__ENABLED
               value: "false"
             - name: FORGEJO__database__PASSWD

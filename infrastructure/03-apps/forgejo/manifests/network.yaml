@@ -31,6 +31,12 @@ spec:
     - toFQDNs:
         - matchName: ci.tomlab.fr
         - matchName: auth.tomlab.fr
+        - matchName: github.com
+        - matchName: www.github.com
+        - matchName: api.github.com
+        - matchName: codeload.github.com
+        - matchName: objects.githubusercontent.com
+        - matchName: raw.githubusercontent.com
       toPorts:
         - ports: [{port: "443", protocol: TCP}]
     - toEndpoints:
