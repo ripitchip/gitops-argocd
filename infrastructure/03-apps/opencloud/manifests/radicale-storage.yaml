@@ -11,7 +11,7 @@ spec:
   mountOptions: ["nfsvers=4.1", "hard"]
   nfs:
     server: "10.0.40.10"
-    path: "/mnt/data/k8s-cluster/pvc-volumes/opencloud-radicale-data"
+    path: "/mnt/storage/files/radicale/data"
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
