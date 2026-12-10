@@ -84,3 +84,34 @@ spec:
   accessModes: [ReadWriteOnce]
   resources: { requests: { storage: 10Gi } }
   volumeName: immich-db-pv
+---
+# Stage the SSD volume without changing the running PostgreSQL Deployment.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: immich-db-ssd-pv
+  annotations: { argocd.argoproj.io/sync-wave: "-5" }
+spec:
+  capacity: { storage: 10Gi }
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: truenas-nfs
+  mountOptions: ["nfsvers=4.1", "hard"]
+  claimRef:
+    namespace: immich
+    name: immich-db-ssd-pvc
+  nfs:
+    server: "10.0.40.10"
+    path: "/mnt/storage/photo/immich/db"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: immich-db-ssd-pvc
+  namespace: immich
+  annotations: { argocd.argoproj.io/sync-wave: "-5" }
+spec:
+  storageClassName: truenas-nfs
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 10Gi } }
+  volumeName: immich-db-ssd-pv
