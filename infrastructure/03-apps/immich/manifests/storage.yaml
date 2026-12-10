@@ -26,6 +26,37 @@ spec:
   resources: { requests: { storage: 50Gi } }
   volumeName: immich-library-pv
 ---
+# Keep the HDD claim bound so the library can be switched back if needed.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: immich-library-ssd-pv
+  annotations: { argocd.argoproj.io/sync-wave: "-5" }
+spec:
+  capacity: { storage: 150Gi }
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: truenas-nfs
+  mountOptions: ["nfsvers=4.1", "hard"]
+  claimRef:
+    namespace: immich
+    name: immich-library-ssd-pvc
+  nfs:
+    server: "10.0.40.10"
+    path: "/mnt/storage/photo/immich/library"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: immich-library-ssd-pvc
+  namespace: immich
+  annotations: { argocd.argoproj.io/sync-wave: "-5" }
+spec:
+  storageClassName: truenas-nfs
+  accessModes: [ReadWriteMany]
+  resources: { requests: { storage: 150Gi } }
+  volumeName: immich-library-ssd-pv
+---
 # Database Storage
 apiVersion: v1
 kind: PersistentVolume

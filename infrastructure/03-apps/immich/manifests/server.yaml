@@ -5,6 +5,8 @@ metadata:
   namespace: immich
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: immich-server
@@ -71,7 +73,7 @@ spec:
             runAsUser: 15433
       volumes:
         - name: library
-          persistentVolumeClaim: { claimName: immich-library-pvc }
+          persistentVolumeClaim: { claimName: immich-library-ssd-pvc }
 ---
 apiVersion: v1
 kind: Service
