@@ -24,7 +24,7 @@ spec:
         fsGroup: 1000
       initContainers:
         - name: init-config
-          image: opencloudeu/opencloud-rolling:9.1.0
+          image: opencloudeu/opencloud-rolling:9.3.0
           command: ["/bin/sh", "-c"]
           args: ["opencloud init || true"]
           env:
@@ -181,7 +181,7 @@ spec:
               subPath: data
       containers:
         - name: opencloud
-          image: opencloudeu/opencloud-rolling:9.1.0
+          image: opencloudeu/opencloud-rolling:9.3.0
           command: ["opencloud"]
           args: ["server"]
           securityContext:
@@ -240,6 +240,9 @@ spec:
             - name: PROXY_ROLE_ASSIGNMENT_OIDC_CLAIM
               value: "groups"
             - name: GRAPH_ASSIGN_DEFAULT_USER_ROLE
+              value: "true"
+            # autorise les utilisateurs à créer leurs propres espaces ("personal space").
+            - name: OC_ENABLE_SPACE_CREATION
               value: "true"
             - name: WEB_OPTION_ACCOUNT_EDIT_LINK_HREF
               value: "https://auth.tomlab.fr/realms/foobarbaz/account"
