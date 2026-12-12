@@ -181,10 +181,11 @@ spec:
           hooks:
             post-installation: |-
               #!/bin/sh
-              occ app:install user_oidc || occ app:enable user_oidc
-              occ config:app:set user_oidc provider_name --value="Keycloak"
-              occ config:app:set user_oidc auto_provision --value="1"
-              occ config:app:set user_oidc use_pkce --value="1"
+              set -e
+              php /var/www/html/occ app:install user_oidc || php /var/www/html/occ app:enable user_oidc
+              php /var/www/html/occ config:app:set user_oidc provider_name --value="Keycloak"
+              php /var/www/html/occ config:app:set user_oidc auto_provision --value="1"
+              php /var/www/html/occ config:app:set user_oidc use_pkce --value="1"
 
           extraEnv:
             - name: OIDC_ISSUER
