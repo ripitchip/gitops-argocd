@@ -124,8 +124,9 @@ spec:
           datadir: /var/www/html/data
           trustedDomains:
             - cloud.tomlab.fr
-          persistence:
-            subPath: data
+          # Pas de subPath : le chart monte root/html/data/config/custom_apps
+          # directement a la racine du dataset. Kubelet n'a alors aucun dossier
+          # a creer, ce que root_squash sur NFS interdirait.
           mail:
             enabled: false
 
