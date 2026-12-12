@@ -19,9 +19,9 @@ spec:
         node-role.kubernetes.io/worker: worker
       securityContext:
         runAsNonRoot: true
-        runAsUser: 32170
-        runAsGroup: 32170
-        fsGroup: 32170
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -40,7 +40,7 @@ spec:
             allowPrivilegeEscalation: false
             capabilities: { drop: ["ALL"] }
             runAsNonRoot: true
-            runAsUser: 32170
+            runAsUser: 999
           readinessProbe:
             exec:
               command: ["sh", "-ec", 'valkey-cli -a "$REDIS_PASSWORD" ping | grep -q PONG']

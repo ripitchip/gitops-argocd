@@ -19,9 +19,9 @@ spec:
         node-role.kubernetes.io/worker: worker
       securityContext:
         runAsNonRoot: true
-        runAsUser: 32169
-        runAsGroup: 32169
-        fsGroup: 32169
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -43,7 +43,7 @@ spec:
             allowPrivilegeEscalation: false
             capabilities: { drop: ["ALL"] }
             runAsNonRoot: true
-            runAsUser: 32169
+            runAsUser: 999
           readinessProbe:
             exec:
               command: ["sh", "-ec", 'pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"']

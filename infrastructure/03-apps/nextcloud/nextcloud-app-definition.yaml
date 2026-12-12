@@ -42,8 +42,8 @@ spec:
               cpu: 50m
               memory: 64Mi
           securityContext:
-            runAsUser: 32168
-            runAsGroup: 32168
+            runAsUser: 101
+            runAsGroup: 101
             runAsNonRoot: true
             readOnlyRootFilesystem: false
             allowPrivilegeEscalation: false
@@ -105,8 +105,8 @@ spec:
                 cpu: 50m
                 memory: 64Mi
             securityContext:
-              runAsUser: 32167
-              runAsGroup: 32167
+              runAsUser: 33
+              runAsGroup: 33
               runAsNonRoot: true
               allowPrivilegeEscalation: false
               capabilities:
@@ -196,17 +196,17 @@ spec:
               memory: 512Mi
 
           securityContext:
-            runAsUser: 32167
-            runAsGroup: 32167
+            runAsUser: 33
+            runAsGroup: 33
             runAsNonRoot: true
             readOnlyRootFilesystem: false
             allowPrivilegeEscalation: false
             capabilities:
               drop: ["ALL"]
           podSecurityContext:
-            fsGroup: 32167
-            runAsUser: 32167
-            runAsGroup: 32167
+            fsGroup: 33
+            runAsUser: 33
+            runAsGroup: 33
             runAsNonRoot: true
             seccompProfile:
               type: RuntimeDefault
