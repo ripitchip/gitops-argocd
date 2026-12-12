@@ -234,7 +234,8 @@ spec:
           accessMode: ReadWriteMany
           size: 100Gi
           nextcloudData:
-            enabled: false
+            enabled: true
+            existingClaim: nextcloud-userdata-pvc
 
         ingress:
           enabled: true

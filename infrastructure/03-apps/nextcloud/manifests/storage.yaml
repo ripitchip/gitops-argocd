@@ -32,6 +32,33 @@ spec:
 apiVersion: v1
 kind: PersistentVolume
 metadata:
+  name: nextcloud-userdata-pv
+  annotations: { argocd.argoproj.io/sync-wave: "-5" }
+spec:
+  capacity: { storage: 100Gi }
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: truenas-nfs
+  mountOptions: [nfsvers=4.1, hard]
+  nfs:
+    server: 10.0.40.10
+    path: /mnt/storage/files/nextcloud/userdata
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nextcloud-userdata-pvc
+  namespace: nextcloud
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: truenas-nfs
+  volumeName: nextcloud-userdata-pv
+  resources:
+    requests: { storage: 100Gi }
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
   name: nextcloud-db-pv
   annotations: { argocd.argoproj.io/sync-wave: "-5" }
 spec:
