@@ -1,0 +1,255 @@
+# Nextcloud, deploye via le chart Helm communautaire officiel (nextcloud/helm),
+# meme approche que l'app "sure". PostgreSQL et Redis sont des dependances externes
+# gerees par l'app "nextcloud-prereqs" (pods + PV NFS sur le pool SSD storage).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: nextcloud
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "11"
+spec:
+  project: default
+  source:
+    repoURL: "https://github.com/nextcloud/helm.git"
+    targetRevision: nextcloud-9.4.6
+    path: charts/nextcloud
+    helm:
+      releaseName: nextcloud
+      values: |
+        image:
+          registry: docker.io
+          repository: library/nextcloud
+          flavor: fpm
+          tag: 35.0.3-fpm
+          pullPolicy: IfNotPresent
+
+        replicaCount: 1
+
+        # nginx non-root en sidecar (port 8080), compatible Kyverno disallow-root-user.
+        nginx:
+          enabled: true
+          image:
+            registry: docker.io
+            repository: nginxinc/nginx-unprivileged
+            tag: 1.31.7
+          containerPort: 8080
+          resources:
+            limits:
+              cpu: 500m
+              memory: 256Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+          securityContext:
+            runAsUser: 32168
+            runAsGroup: 32168
+            runAsNonRoot: true
+            readOnlyRootFilesystem: false
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          config:
+            default: true
+            serverBlockCustom: |
+              client_max_body_size 10G;
+              client_body_timeout 300s;
+              fastcgi_buffers 64 4K;
+              fastcgi_read_timeout 3600s;
+
+        # Base et Redis externes (pods dedies, PV NFS SSD).
+        internalDatabase:
+          enabled: false
+        externalDatabase:
+          enabled: true
+          type: postgresql
+          host: nextcloud-postgres
+          database: nextcloud
+          existingSecret:
+            enabled: true
+            secretName: nextcloud-secrets
+            usernameKey: DB_USERNAME
+            passwordKey: DB_PASSWORD
+            hostKey: DB_HOST
+            databaseKey: DB_DATABASE
+        externalRedis:
+          enabled: true
+          host: nextcloud-redis
+          port: "6379"
+          existingSecret:
+            enabled: true
+            secretName: nextcloud-secrets
+            passwordKey: REDIS_PASSWORD
+
+        # Pas de sous-chart base/redis/collabora.
+        postgresql:
+          enabled: false
+        mariadb:
+          enabled: false
+        redis:
+          enabled: false
+        collabora:
+          enabled: false
+
+        # Taches de fond en CronJob dedie (non-root), plutot qu'un sidecar crond (root).
+        cronjob:
+          enabled: true
+          type: cronjob
+          cronjob:
+            schedule: "*/5 * * * *"
+            resources:
+              limits:
+                cpu: 500m
+                memory: 256Mi
+              requests:
+                cpu: 50m
+                memory: 64Mi
+            securityContext:
+              runAsUser: 32167
+              runAsGroup: 32167
+              runAsNonRoot: true
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: ["ALL"]
+
+        nextcloud:
+          host: cloud.tomlab.fr
+          username: admin
+          existingSecret:
+            enabled: true
+            secretName: nextcloud-secrets
+            usernameKey: ADMIN_USERNAME
+            passwordKey: ADMIN_PASSWORD
+          containerPort: 8080
+          datadir: /var/www/html/data
+          trustedDomains:
+            - cloud.tomlab.fr
+          persistence:
+            subPath: data
+          mail:
+            enabled: false
+
+          # Config PHP : memoire, OPcache et limites d'upload.
+          phpConfigs:
+            zz-nextcloud.ini: |-
+              memory_limit = 1024M
+              upload_max_filesize = 10G
+              post_max_size = 10G
+              max_execution_time = 3600
+              max_input_time = 3600
+              opcache.enable = 1
+              opcache.enable_cli = 1
+              opcache.interned_strings_buffer = 16
+              opcache.max_accelerated_files = 10000
+              opcache.memory_consumption = 256
+              opcache.save_comments = 1
+              opcache.revalidate_freq = 60
+              apc.enable_cli = 1
+
+          # Config serveur (reverse proxy, trusted domains, televersements).
+          configs:
+            zz-nextcloud.config.php: |-
+              <?php
+              $CONFIG = array (
+                'overwrite.cli.url' => 'https://cloud.tomlab.fr',
+                'overwriteprotocol' => 'https',
+                'trusted_proxies' => array('10.0.60.0/24'),
+                'forwarded_for_headers' => array('HTTP_X_FORWARDED_FOR'),
+                'default_phone_region' => 'FR',
+                'allow_user_to_change_display_name' => true,
+                'maintenance_window_start' => 2,
+                'htaccess.RewriteBase' => '/',
+                'filelocking.enabled' => true,
+                # memcache.local/distributed/locking sont geres par le
+                # redis.config.php du chart (variables REDIS_HOST/PORT/PASSWORD).
+              );
+
+          # Installation/activation automatique de l'app OIDC au premier demarrage.
+          hooks:
+            post-installation: |-
+              #!/bin/sh
+              occ app:install user_oidc || occ app:enable user_oidc
+              occ config:app:set user_oidc provider_name --value="Keycloak"
+              occ config:app:set user_oidc auto_provision --value="1"
+              occ config:app:set user_oidc use_pkce --value="1"
+
+          extraEnv:
+            - name: OIDC_ISSUER
+              value: "https://auth.tomlab.fr/realms/foobarbaz"
+            - name: OIDC_CLIENT_ID
+              value: "nextcloud"
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: nextcloud-secrets
+                  key: OIDC_CLIENT_SECRET
+            - name: OIDC_REDIRECT_URI
+              value: "https://cloud.tomlab.fr/apps/user_oidc/code"
+
+          resources:
+            limits:
+              cpu: "2"
+              memory: 2Gi
+            requests:
+              cpu: 200m
+              memory: 512Mi
+
+          securityContext:
+            runAsUser: 32167
+            runAsGroup: 32167
+            runAsNonRoot: true
+            readOnlyRootFilesystem: false
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          podSecurityContext:
+            fsGroup: 32167
+            runAsUser: 32167
+            runAsGroup: 32167
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+
+          strategy:
+            type: Recreate
+
+        # PV NFS existants sur le pool SSD storage.
+        persistence:
+          enabled: true
+          existingClaim: nextcloud-data-pvc
+          accessMode: ReadWriteMany
+          size: 100Gi
+          nextcloudData:
+            enabled: false
+
+        ingress:
+          enabled: true
+          className: cilium
+          annotations:
+            cert-manager.io/cluster-issuer: "letsencrypt-prod"
+            ingress.cilium.io/loadbalancer-mode: "shared"
+          path: /
+          pathType: Prefix
+          tls:
+            - secretName: nextcloud-tls
+              hosts:
+                - cloud.tomlab.fr
+
+        resources:
+          limits:
+            cpu: "2"
+            memory: 2Gi
+          requests:
+            cpu: 200m
+            memory: 512Mi
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: nextcloud
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - SkipDryRunOnMissingResource=true

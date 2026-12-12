@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nextcloud-redis
+  namespace: nextcloud
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: nextcloud-redis
+  template:
+    metadata:
+      labels:
+        app: nextcloud-redis
+    spec:
+      nodeSelector:
+        node-role.kubernetes.io/worker: worker
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 32170
+        runAsGroup: 32170
+        fsGroup: 32170
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: redis
+          image: valkey/valkey:9-alpine
+          command: ["sh", "-ec"]
+          args:
+            - exec valkey-server --requirepass "$REDIS_PASSWORD" --save 60 1 --dir /data
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom: { secretKeyRef: { name: nextcloud-secrets, key: REDIS_PASSWORD } }
+          resources:
+            limits: { cpu: 500m, memory: 256Mi }
+            requests: { cpu: 50m, memory: 64Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+            runAsNonRoot: true
+            runAsUser: 32170
+          readinessProbe:
+            exec:
+              command: ["sh", "-ec", 'valkey-cli -a "$REDIS_PASSWORD" ping | grep -q PONG']
+          volumeMounts:
+            - name: redis-data
+              mountPath: /data
+      volumes:
+        - name: redis-data
+          persistentVolumeClaim: { claimName: nextcloud-redis-pvc }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nextcloud-redis
+  namespace: nextcloud
+spec:
+  selector:
+    app: nextcloud-redis
+  ports:
+    - port: 6379
+      targetPort: 6379

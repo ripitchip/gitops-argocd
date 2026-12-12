@@ -1,0 +1,25 @@
+# Prerequis de l'app Nextcloud : PV/PVC NFS (pool SSD storage), secrets Vault,
+# PostgreSQL, Redis et policies Cilium. Separé du chart Helm (comme sure-prereqs).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: nextcloud-prereqs
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+spec:
+  project: default
+  source:
+    repoURL: "https://github.com/ripitchip/gitops-argocd.git"
+    targetRevision: HEAD
+    path: infrastructure/03-apps/nextcloud/manifests
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: nextcloud
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
