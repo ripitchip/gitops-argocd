@@ -129,6 +129,16 @@ spec:
           # pendant l'init du conteneur. Les dossiers sont pre-crees sur le NAS.
           persistence:
             subPath: data
+          # Fichier pre-cree sur le NFS, accessible en ecriture par www-data.
+          # L'entrypoint y configure les sessions PHP lorsque Redis est externe.
+          extraVolumes:
+            - name: redis-session-config
+              persistentVolumeClaim:
+                claimName: nextcloud-data-pvc
+          extraVolumeMounts:
+            - name: redis-session-config
+              mountPath: /usr/local/etc/php/conf.d/redis-session.ini
+              subPath: data/config/redis-session.ini
           mail:
             enabled: false
 
