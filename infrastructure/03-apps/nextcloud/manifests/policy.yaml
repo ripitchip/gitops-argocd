@@ -59,6 +59,15 @@ spec:
               protocol: TCP
             - port: "587"
               protocol: TCP
+    # Acces aux boites Infomaniak (IMAPS et SMTP TLS implicite).
+    - toFQDNs:
+        - matchPattern: "*.infomaniak.com"
+      toPorts:
+        - ports:
+            - port: "993"
+              protocol: TCP
+            - port: "465"
+              protocol: TCP
 ---
 apiVersion: "cilium.io/v2"
 kind: CiliumNetworkPolicy
