@@ -17,6 +17,7 @@ data:
         - 'https://auth.tomlab.fr/'
         - 'https://update.opencloud.eu/'
         - 'https://tile.openstreetmap.org/'
+        - 'https://*.infomaniak.com'
       default-src:
         - '''none'''
       font-src:
@@ -30,12 +31,14 @@ data:
         - 'https://embed.diagrams.net/'
         - 'https://docs.opencloud.eu'
         - 'https://auth.tomlab.fr/'
+        - 'https://*.infomaniak.com'
       img-src:
         - '''self'''
         - 'data:'
         - 'blob:'
         - 'https://raw.githubusercontent.com/opencloud-eu/awesome-apps/'
         - 'https://tile.openstreetmap.org/'
+        - 'https://*.infomaniak.com'
       manifest-src:
         - '''self'''
       media-src:
