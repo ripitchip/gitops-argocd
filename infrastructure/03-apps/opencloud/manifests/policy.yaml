@@ -55,6 +55,15 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
+    # Messagerie Infomaniak : IMAPS et SMTP avec TLS implicite.
+    - toFQDNs:
+        - matchPattern: "*.infomaniak.com"
+      toPorts:
+        - ports:
+            - port: "993"
+              protocol: TCP
+            - port: "465"
+              protocol: TCP
 ---
 # Radicale + calshare (calendrier/contacts/partage, voir radicale.yaml) : auth par confiance
 # de l'en-tête X-Remote-User posé par le proxy OpenCloud (+ secret X-Calshare-Secret vérifié
