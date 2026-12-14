@@ -1,6 +1,6 @@
 # Nextcloud, deploye via le chart Helm communautaire officiel (nextcloud/helm),
 # meme approche que l'app "sure". PostgreSQL et Redis sont des dependances externes
-# gerees par l'app "nextcloud-prereqs" (pods + PV NFS sur le pool SSD storage).
+# gerees par l'app "nextcloud-prereqs" (pods + PV NFS sur le pool pool-mirror).
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -227,7 +227,7 @@ spec:
           strategy:
             type: Recreate
 
-        # PV NFS existants sur le pool SSD storage.
+        # PV NFS existants sur le pool pool-mirror.
         persistence:
           enabled: true
           existingClaim: nextcloud-data-pvc

@@ -1,4 +1,4 @@
-# Volumes Nextcloud sur le pool SSD "storage".
+# Volumes Nextcloud sur le pool "pool-mirror".
 # Le dataset "data" contient les fichiers POSIX classiques (data/<user>/files/...).
 # La base et Redis ont leurs propres datasets pour etre sauvegardes independamment.
 # Le chart Helm consomme nextcloud-data-pvc via persistence.existingClaim.
@@ -15,7 +15,7 @@ spec:
   mountOptions: ["nfsvers=4.1", "hard"]
   nfs:
     server: "10.0.40.10"
-    path: "/mnt/storage/files/nextcloud/data"
+    path: "/mnt/pool-mirror/files/nextcloud/data"
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -42,7 +42,7 @@ spec:
   mountOptions: [nfsvers=4.1, hard]
   nfs:
     server: 10.0.40.10
-    path: /mnt/storage/files/nextcloud/userdata
+    path: /mnt/pool-mirror/files/nextcloud/userdata
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -69,7 +69,7 @@ spec:
   mountOptions: ["nfsvers=4.1", "hard"]
   nfs:
     server: "10.0.40.10"
-    path: "/mnt/storage/files/nextcloud/db"
+    path: "/mnt/pool-mirror/files/nextcloud/db"
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -96,7 +96,7 @@ spec:
   mountOptions: ["nfsvers=4.1", "hard"]
   nfs:
     server: "10.0.40.10"
-    path: "/mnt/storage/files/nextcloud/redis"
+    path: "/mnt/pool-mirror/files/nextcloud/redis"
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
