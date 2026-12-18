@@ -11,17 +11,9 @@ spec:
     solvers:
       - dns01:
           webhook:
-            groupName: acme.foobarbaz.fr
-            solverName: ovh
+            groupName: acme.infomaniak.com
+            solverName: infomaniak
             config:
-              endpoint: ovh-eu
-              authenticationMethod: application
-              applicationKeyRef:
-                name: ovh-credentials
-                key: applicationKey
-              applicationSecretRef:
-                name: ovh-credentials
-                key: applicationSecret
-              applicationConsumerKeyRef:
-                name: ovh-credentials
-                key: consumerKey
+              apiTokenSecretRef:
+                name: infomaniak-api-credentials
+                key: api-token

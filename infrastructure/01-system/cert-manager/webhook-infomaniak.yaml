@@ -1,24 +1,26 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: cert-manager-webhook-ovh
+  name: cert-manager-webhook-infomaniak
   namespace: argocd
   annotations:
     argocd.argoproj.io/sync-wave: "-2"
 spec:
   project: default
   source:
-    chart: cert-manager-webhook-ovh
-    repoURL: https://aureq.github.io/cert-manager-webhook-ovh/
-    targetRevision: 0.9.17
+    chart: infomaniak-webhook
+    repoURL: ghcr.io/infomaniak/cert-manager-webhook-infomaniak
+    targetRevision: 0.5.0
     helm:
       values: |
-        groupName: acme.foobarbaz.fr
-        rbac:
-          roleType: ClusterRole
+        groupName: acme.infomaniak.com
+        # Nom fixe : le SA genere est "infomaniak-webhook" (cf. rbac.yaml).
+        fullnameOverride: infomaniak-webhook
         certManager:
           namespace: cert-manager
           serviceAccountName: cert-manager-release
+        secretsNames:
+          - infomaniak-api-credentials
   destination:
     server: https://kubernetes.default.svc
     namespace: cert-manager
