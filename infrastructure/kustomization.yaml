@@ -11,8 +11,6 @@ resources:
   - 03-apps/filebrowser-app-definition.yaml
   - 03-apps/cloudreve-app-definition.yaml
   - 03-apps/karakeep-app-definition.yaml
-  - 03-apps/natel-app-definition.yaml
-  - 03-apps/pdf/pdf-app-definition.yaml
   - 03-apps/navidrome/navidrome-app-definition.yaml
   - 03-apps/sure
   - 03-apps/ghostfolio/ghostfolio-app-definition.yaml
@@ -27,9 +25,7 @@ resources:
   - 03-apps/qbittorrent-app-definition.yaml
   - 03-apps/sonarr-app-definition.yaml
   - 03-apps/buildarr-app-definition.yaml
-  - 03-apps/kutt-app-definition.yaml
   - 03-apps/minecraft/minecraft-app-definition.yaml
-  - 03-apps/miniflux-app-definition.yaml
   - 03-apps/nightingale-app-definition.yaml
   - 03-apps/notifications/notifications-app-definition.yaml
   - 03-apps/pingvin-share/pingvin-share-app-definition.yaml

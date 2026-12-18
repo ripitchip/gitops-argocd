@@ -19,18 +19,14 @@ spec:
               protocol: TCP
             - port: "9000"
               protocol: TCP
-    # 3. OIDC Clients (ArgoCD, Cloudreve, Radicale, Grafana, etc.)
+    # 3. OIDC Clients (ArgoCD, Cloudreve, Grafana, etc.)
     - fromEndpoints:
         - matchLabels:
             "k8s:io.kubernetes.pod.namespace": argocd
         - matchLabels:
             "k8s:io.kubernetes.pod.namespace": cloudreve
         - matchLabels:
-            "k8s:io.kubernetes.pod.namespace": radicale
-        - matchLabels:
             "k8s:io.kubernetes.pod.namespace": grafana
-        - matchLabels:
-            "k8s:io.kubernetes.pod.namespace": opencloud
         - matchLabels:
             "k8s:io.kubernetes.pod.namespace": jellyfin
       toPorts:
