@@ -52,7 +52,7 @@ spec:
     - hard
   nfs:
     server: "10.0.40.10"
-    path: "/mnt/data/k8s-cluster/pvc-volumes/ai-open-webui-data"
+    path: "/mnt/pool-mirror/ai/open-webui/data"
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -88,7 +88,7 @@ spec:
     - hard
   nfs:
     server: "10.0.40.10"
-    path: "/mnt/data/k8s-cluster/pvc-volumes/ai-llm-cache"
+    path: "/mnt/pool-mirror/ai/llamacpp/cache"
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -124,7 +124,7 @@ spec:
     - hard
   nfs:
     server: "10.0.40.10"
-    path: "/mnt/data/k8s-cluster/pvc-volumes/ai-litellm-db"
+    path: "/mnt/pool-mirror/ai/litellm/db"
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
