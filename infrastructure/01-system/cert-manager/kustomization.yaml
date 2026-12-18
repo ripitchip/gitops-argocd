@@ -4,5 +4,4 @@ resources:
   - webhook-infomaniak.yaml
   - external-secrets.yaml
   - cluster-issuer.yaml
-  - rbac.yaml
   - policy.yaml
