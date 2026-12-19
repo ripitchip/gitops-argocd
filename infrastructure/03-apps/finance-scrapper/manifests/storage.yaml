@@ -51,3 +51,57 @@ spec:
   accessModes: [ReadWriteMany]
   resources: { requests: { storage: 5Gi } }
   volumeName: finance-scrapper-data-pv
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: finance-scrapper-db-ssd-pv
+  annotations: { argocd.argoproj.io/sync-wave: "-5" }
+spec:
+  capacity: { storage: 5Gi }
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: truenas-nfs
+  mountOptions: ["nfsvers=4.1", "hard"]
+  nfs:
+    server: "10.0.40.10"
+    path: "/mnt/pool-mirror/finance/finance-scrapper/db"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: finance-scrapper-db-ssd-pvc
+  namespace: finance-scrapper
+  annotations: { argocd.argoproj.io/sync-wave: "-5" }
+spec:
+  storageClassName: truenas-nfs
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 5Gi } }
+  volumeName: finance-scrapper-db-ssd-pv
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: finance-scrapper-data-ssd-pv
+  annotations: { argocd.argoproj.io/sync-wave: "-5" }
+spec:
+  capacity: { storage: 5Gi }
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: truenas-nfs
+  mountOptions: ["nfsvers=4.1", "hard"]
+  nfs:
+    server: "10.0.40.10"
+    path: "/mnt/pool-mirror/finance/finance-scrapper/data"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: finance-scrapper-data-ssd-pvc
+  namespace: finance-scrapper
+  annotations: { argocd.argoproj.io/sync-wave: "-5" }
+spec:
+  storageClassName: truenas-nfs
+  accessModes: [ReadWriteMany]
+  resources: { requests: { storage: 5Gi } }
+  volumeName: finance-scrapper-data-ssd-pv

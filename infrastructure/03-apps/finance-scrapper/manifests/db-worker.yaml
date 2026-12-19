@@ -65,4 +65,4 @@ spec:
       volumes:
         - name: shared-data
           persistentVolumeClaim:
-            claimName: finance-scrapper-data-pvc
+            claimName: finance-scrapper-data-ssd-pvc
