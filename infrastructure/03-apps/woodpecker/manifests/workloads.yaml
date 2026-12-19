@@ -67,7 +67,7 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: woodpecker-db
+            claimName: woodpecker-db-ssd
 ---
 apiVersion: v1
 kind: Service

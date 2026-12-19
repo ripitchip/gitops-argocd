@@ -103,3 +103,35 @@ spec:
   resources:
     requests:
       storage: 10Gi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: woodpecker-db-ssd-pv
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes: [ReadWriteOnce]
+  storageClassName: ""
+  persistentVolumeReclaimPolicy: Retain
+  claimRef:
+    namespace: woodpecker
+    name: woodpecker-db-ssd
+  # Keep the dedicated NFS export separate from cached parent-export mounts.
+  mountOptions: [nfsvers=4.1, hard, nosharecache]
+  nfs:
+    server: 10.0.40.10
+    path: /mnt/pool-mirror/forge/woodpecker/db
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: woodpecker-db-ssd
+  namespace: woodpecker
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ""
+  volumeName: woodpecker-db-ssd-pv
+  resources:
+    requests:
+      storage: 10Gi

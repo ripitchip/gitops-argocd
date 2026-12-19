@@ -147,7 +147,7 @@ spec:
             - name: NFS_SERVER
               value: 10.0.40.10
             - name: NFS_PATH
-              value: /mnt/data/k8s-cluster/pvc-volumes/woodpecker-workspace
+              value: /mnt/pool-mirror/forge/woodpecker/workspace
           volumeMounts:
             - name: workspace-root
               mountPath: /persistentvolumes
@@ -161,4 +161,35 @@ spec:
       volumes:
         - name: workspace-root
           persistentVolumeClaim:
-            claimName: woodpecker-workspace-root
+            claimName: woodpecker-workspace-root-ssd
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: woodpecker-workspace-root-ssd
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes: [ReadWriteMany]
+  storageClassName: ""
+  persistentVolumeReclaimPolicy: Retain
+  claimRef:
+    namespace: woodpecker
+    name: woodpecker-workspace-root-ssd
+  mountOptions: [nfsvers=4.1, hard, nosharecache]
+  nfs:
+    server: 10.0.40.10
+    path: /mnt/pool-mirror/forge/woodpecker/workspace
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: woodpecker-workspace-root-ssd
+  namespace: woodpecker
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: ""
+  volumeName: woodpecker-workspace-root-ssd
+  resources:
+    requests:
+      storage: 10Gi
