@@ -147,7 +147,7 @@ spec:
             claimName: deemix-config-pvc
         - name: downloads
           persistentVolumeClaim:
-            claimName: navidrome-music-pvc
+            claimName: navidrome-music-ssd-pvc
         - name: run
           emptyDir: {}
         - name: tmp

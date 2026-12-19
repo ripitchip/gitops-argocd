@@ -105,7 +105,7 @@ spec:
             claimName: nightingale-data-pvc
         - name: music
           persistentVolumeClaim:
-            claimName: nightingale-music-pvc
+            claimName: nightingale-music-ssd-pvc
         - name: python-constraints
           configMap:
             name: nightingale-python-constraints

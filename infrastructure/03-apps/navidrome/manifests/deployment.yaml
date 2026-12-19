@@ -275,7 +275,7 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: navidrome-data-pvc
+            claimName: navidrome-data-ssd-pvc
         - name: music
           persistentVolumeClaim:
-            claimName: navidrome-music-pvc
+            claimName: navidrome-music-ssd-pvc
