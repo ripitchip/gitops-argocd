@@ -33,3 +33,39 @@ spec:
     requests:
       storage: 10Gi
   volumeName: grafana-pv
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: grafana-ssd-pv
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: truenas-nfs
+  mountOptions:
+    - nfsvers=4.1
+    - hard
+  nfs:
+    server: "10.0.40.10"
+    path: "/mnt/pool-mirror/observability/grafana/data"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: grafana-ssd-pvc
+  namespace: grafana
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  storageClassName: truenas-nfs
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+  volumeName: grafana-ssd-pv

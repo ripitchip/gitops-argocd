@@ -109,10 +109,13 @@ spec:
           capabilities:
             drop:
               - ALL
+        # Les droits du volume NFS sont définis sur TrueNAS (root_squash).
+        initChownData:
+          enabled: false
         persistence:
           type: pvc
           enabled: true
-          existingClaim: grafana-pvc
+          existingClaim: grafana-ssd-pvc
         ingress:
           enabled: false # Managed explicitly if required, disabled by default
   destination:
