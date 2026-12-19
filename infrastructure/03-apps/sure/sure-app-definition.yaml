@@ -106,7 +106,7 @@ spec:
           extraVolumes:
             - name: sure-storage
               persistentVolumeClaim:
-                claimName: sure-storage-pvc
+                claimName: sure-storage-ssd-pvc
           extraVolumeMounts:
             - name: sure-storage
               mountPath: /rails/storage
@@ -152,7 +152,7 @@ spec:
           extraVolumes:
             - name: sure-storage
               persistentVolumeClaim:
-                claimName: sure-storage-pvc
+                claimName: sure-storage-ssd-pvc
           extraVolumeMounts:
             - name: sure-storage
               mountPath: /rails/storage

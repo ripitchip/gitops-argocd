@@ -105,3 +105,111 @@ spec:
   resources:
     requests:
       storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: sure-storage-ssd-pv
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: truenas-nfs
+  mountOptions:
+    - nfsvers=4.1
+    - hard
+  nfs:
+    server: "10.0.40.10"
+    path: "/mnt/pool-mirror/finance/sure/storage"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sure-storage-ssd-pvc
+  namespace: sure
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  storageClassName: truenas-nfs
+  volumeName: sure-storage-ssd-pv
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: sure-db-ssd-pv
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: truenas-nfs
+  mountOptions:
+    - nfsvers=4.1
+    - hard
+  nfs:
+    server: "10.0.40.10"
+    path: "/mnt/pool-mirror/finance/sure/db"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sure-db-ssd-pvc
+  namespace: sure
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  storageClassName: truenas-nfs
+  volumeName: sure-db-ssd-pv
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: sure-redis-ssd-pv
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: truenas-nfs
+  mountOptions:
+    - nfsvers=4.1
+    - hard
+  nfs:
+    server: "10.0.40.10"
+    path: "/mnt/pool-mirror/finance/sure/redis"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sure-redis-ssd-pvc
+  namespace: sure
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  storageClassName: truenas-nfs
+  volumeName: sure-redis-ssd-pv
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
