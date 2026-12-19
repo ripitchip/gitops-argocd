@@ -129,3 +129,64 @@ spec:
   resources:
     requests:
       storage: 20Gi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: forgejo-db-ssd-pv
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes: [ReadWriteOnce]
+  storageClassName: ""
+  persistentVolumeReclaimPolicy: Retain
+  claimRef:
+    namespace: forgejo
+    name: forgejo-db-ssd
+  # Keep the dedicated export separate from cached parent-export mounts.
+  mountOptions: [nfsvers=4.1, hard, nosharecache]
+  nfs:
+    server: 10.0.40.10
+    path: /mnt/pool-mirror/forge/forgejo/db
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: forgejo-db-ssd
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ""
+  volumeName: forgejo-db-ssd-pv
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: forgejo-data-ssd-pv
+spec:
+  capacity:
+    storage: 20Gi
+  accessModes: [ReadWriteOnce]
+  storageClassName: ""
+  persistentVolumeReclaimPolicy: Retain
+  claimRef:
+    namespace: forgejo
+    name: forgejo-data-ssd
+  mountOptions: [nfsvers=4.1, hard]
+  nfs:
+    server: 10.0.40.10
+    path: /mnt/pool-mirror/forge/forgejo/data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: forgejo-data-ssd
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ""
+  volumeName: forgejo-data-ssd-pv
+  resources:
+    requests:
+      storage: 20Gi
