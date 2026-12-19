@@ -27,3 +27,33 @@ spec:
   accessModes: [ReadWriteOnce]
   resources: { requests: { storage: 5Gi } }
   volumeName: pass-vw-pv-static
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pass-vw-ssd-pv-static
+  annotations: { argocd.argoproj.io/sync-wave: "-5" }
+spec:
+  capacity: { storage: 5Gi }
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: truenas-nfs
+  mountOptions: ["nfsvers=4.1", "hard"]
+  nfs:
+    server: "10.0.40.10"
+    path: "/mnt/pool-mirror/pass/vaultwarden/data"
+  claimRef:
+    name: pass-vw-ssd-pvc-static
+    namespace: pass
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pass-vw-ssd-pvc-static
+  namespace: pass
+  annotations: { argocd.argoproj.io/sync-wave: "-5" }
+spec:
+  storageClassName: truenas-nfs
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 5Gi } }
+  volumeName: pass-vw-ssd-pv-static
