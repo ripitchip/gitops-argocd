@@ -1,6 +1,6 @@
 apiVersion: v1
 kind: PersistentVolume
-metadata: 
+metadata:
   name: openldap-pv-static
   annotations: { argocd.argoproj.io/sync-wave: "-5" }
 spec:
@@ -14,7 +14,7 @@ spec:
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
-metadata: 
+metadata:
   name: openldap-pvc-static
   namespace: auth
   annotations: { argocd.argoproj.io/sync-wave: "-5" }
@@ -26,7 +26,7 @@ spec:
 ---
 apiVersion: v1
 kind: PersistentVolume
-metadata: 
+metadata:
   name: keycloak-db-pv-static
   annotations: { argocd.argoproj.io/sync-wave: "-5" }
 spec:
@@ -40,7 +40,7 @@ spec:
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
-metadata: 
+metadata:
   name: keycloak-db-pvc-static
   namespace: auth
   annotations: { argocd.argoproj.io/sync-wave: "-5" }
@@ -52,7 +52,7 @@ spec:
 ---
 apiVersion: v1
 kind: PersistentVolume
-metadata: 
+metadata:
   name: keycloak-providers-pv-static
   annotations: { argocd.argoproj.io/sync-wave: "-5" }
 spec:
@@ -66,7 +66,7 @@ spec:
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
-metadata: 
+metadata:
   name: keycloak-providers-pvc-static
   namespace: auth
   annotations: { argocd.argoproj.io/sync-wave: "-5" }
@@ -75,3 +75,81 @@ spec:
   accessModes: [ReadWriteOnce]
   resources: { requests: { storage: 1Gi } }
   volumeName: keycloak-providers-pv-static
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: openldap-ssd-pv-static
+  annotations: { argocd.argoproj.io/sync-wave: "-5" }
+spec:
+  capacity: { storage: 5Gi }
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: truenas-nfs
+  mountOptions: ["nfsvers=4.1", "hard"]
+  nfs: { server: "10.0.40.10", path: "/mnt/pool-mirror/iam/openldap/data" }
+  claimRef: { name: openldap-ssd-pvc-static, namespace: auth }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: openldap-ssd-pvc-static
+  namespace: auth
+  annotations: { argocd.argoproj.io/sync-wave: "-5" }
+spec:
+  storageClassName: truenas-nfs
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 5Gi } }
+  volumeName: openldap-ssd-pv-static
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: keycloak-db-ssd-pv-static
+  annotations: { argocd.argoproj.io/sync-wave: "-5" }
+spec:
+  capacity: { storage: 10Gi }
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: truenas-nfs
+  mountOptions: ["nfsvers=4.1", "hard"]
+  nfs: { server: "10.0.40.10", path: "/mnt/pool-mirror/iam/keycloak/db" }
+  claimRef: { name: keycloak-db-ssd-pvc-static, namespace: auth }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: keycloak-db-ssd-pvc-static
+  namespace: auth
+  annotations: { argocd.argoproj.io/sync-wave: "-5" }
+spec:
+  storageClassName: truenas-nfs
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 10Gi } }
+  volumeName: keycloak-db-ssd-pv-static
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: keycloak-providers-ssd-pv-static
+  annotations: { argocd.argoproj.io/sync-wave: "-5" }
+spec:
+  capacity: { storage: 1Gi }
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: truenas-nfs
+  mountOptions: ["nfsvers=4.1", "hard"]
+  nfs: { server: "10.0.40.10", path: "/mnt/pool-mirror/iam/keycloak/providers" }
+  claimRef: { name: keycloak-providers-ssd-pvc-static, namespace: auth }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: keycloak-providers-ssd-pvc-static
+  namespace: auth
+  annotations: { argocd.argoproj.io/sync-wave: "-5" }
+spec:
+  storageClassName: truenas-nfs
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 1Gi } }
+  volumeName: keycloak-providers-ssd-pv-static
