@@ -70,9 +70,9 @@ spec:
       initContainers:
         - name: fix-permissions
           image: busybox:1.36
-          # La bibliothèque SSD est gérée sur TrueNAS (NFS root_squash).
+          # Les droits de la bibliothèque et de /config sont gérés sur TrueNAS.
           command:
-            ["sh", "-c", "chown -R 45249:45249 /run /tmp /config"]
+            ["sh", "-c", "chown -R 45249:45249 /run /tmp"]
           securityContext:
             runAsUser: 0
             runAsNonRoot: false
@@ -85,8 +85,6 @@ spec:
               mountPath: /run
             - name: tmp
               mountPath: /tmp
-            - name: config
-              mountPath: /config
       containers:
         - name: deemix
           image: ghcr.io/bambanah/deemix:v4.5.2
@@ -143,7 +141,7 @@ spec:
       volumes:
         - name: config
           persistentVolumeClaim:
-            claimName: deemix-config-pvc
+            claimName: deemix-config-ssd-pvc
         - name: downloads
           persistentVolumeClaim:
             claimName: navidrome-music-ssd-pvc

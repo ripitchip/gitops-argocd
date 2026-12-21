@@ -24,3 +24,33 @@ spec:
   accessModes: [ReadWriteOnce]
   resources: { requests: { storage: 5Gi } }
   volumeName: deemix-config-pv
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: deemix-config-ssd-pv
+  annotations: { argocd.argoproj.io/sync-wave: "-5" }
+spec:
+  capacity: { storage: 5Gi }
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: truenas-nfs
+  mountOptions: ["nfsvers=4.1", "hard"]
+  claimRef:
+    namespace: navidrome
+    name: deemix-config-ssd-pvc
+  nfs:
+    server: "10.0.40.10"
+    path: "/mnt/pool-mirror/music/deemix/config"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: deemix-config-ssd-pvc
+  namespace: navidrome
+  annotations: { argocd.argoproj.io/sync-wave: "-5" }
+spec:
+  storageClassName: truenas-nfs
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 5Gi } }
+  volumeName: deemix-config-ssd-pv
