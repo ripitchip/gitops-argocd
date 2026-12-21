@@ -10,7 +10,6 @@ resources:
   - 03-apps/jellyfin-app-definition.yaml
   - 03-apps/filebrowser-app-definition.yaml
   - 03-apps/cloudreve-app-definition.yaml
-  - 03-apps/karakeep-app-definition.yaml
   - 03-apps/navidrome/navidrome-app-definition.yaml
   - 03-apps/sure
   - 03-apps/ghostfolio/ghostfolio-app-definition.yaml
