@@ -82,7 +82,7 @@ spec:
         fsGroup: 3951
       containers:
         - name: openldap
-          image: jtgasper3/bitnami-openldap:2.6.13
+          image: jtgasper3/bitnami-openldap:2.6.16
           securityContext:
             runAsUser: 3951
             runAsGroup: 3951
