@@ -14,9 +14,3 @@ resources:
   - service.yaml
   - ingress.yaml
   - policy.yaml
-  - subwave-storage.yaml
-  - subwave.yaml
-  - subwave-entrypoint.yaml
-  - subwave-ingress.yaml
-  - subwave-policy.yaml
-  - subwave-embeddings-policy.yaml
