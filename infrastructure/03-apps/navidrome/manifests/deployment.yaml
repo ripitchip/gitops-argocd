@@ -42,7 +42,7 @@ spec:
                 - ALL
       containers:
         - name: navidrome
-          image: deluan/navidrome:0.62.0
+          image: deluan/navidrome:0.65.0
           ports:
             - containerPort: 4533
               name: http
