@@ -10,7 +10,7 @@ spec:
   source:
     repoURL: 'https://grafana.github.io/helm-charts'
     chart: alloy
-    targetRevision: 0.9.1
+    targetRevision: 1.17.0
     helm:
       values: |
         alloy:
