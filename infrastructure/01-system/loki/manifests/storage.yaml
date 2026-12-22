@@ -24,3 +24,7 @@ spec:
   accessModes: [ReadWriteOnce]
   resources: { requests: { storage: 10Gi } }
   volumeName: loki-pv
+---
+{"apiVersion": "v1", "kind": "PersistentVolume", "metadata": {"name": "loki-pv-ssd", "annotations": {"argocd.argoproj.io/sync-wave": "-5"}}, "spec": {"capacity": {"storage": "10Gi"}, "accessModes": ["ReadWriteOnce"], "persistentVolumeReclaimPolicy": "Retain", "storageClassName": "truenas-nfs", "mountOptions": ["nfsvers=4.1", "hard"], "nfs": {"path": "/mnt/pool-mirror/observability/loki/data", "server": "10.0.40.10"}, "claimRef": {"name": "loki-pvc-ssd", "namespace": "loki"}}}
+---
+{"apiVersion": "v1", "kind": "PersistentVolumeClaim", "metadata": {"name": "loki-pvc-ssd", "annotations": {"argocd.argoproj.io/sync-wave": "-5"}, "namespace": "loki"}, "spec": {"accessModes": ["ReadWriteOnce"], "resources": {"requests": {"storage": "10Gi"}}, "storageClassName": "truenas-nfs", "volumeName": "loki-pv-ssd"}}

@@ -44,7 +44,7 @@ spec:
           extraVolumes:
             - name: storage
               persistentVolumeClaim:
-                claimName: loki-pvc
+                claimName: loki-pvc-ssd
           extraVolumeMounts:
             - name: storage
               mountPath: /var/loki

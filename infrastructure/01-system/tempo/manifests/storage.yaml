@@ -15,3 +15,7 @@ spec:
   claimRef:
     name: storage-tempo-0
     namespace: tempo
+---
+{"apiVersion": "v1", "kind": "PersistentVolume", "metadata": {"name": "tempo-storage-pv-static-ssd", "annotations": {"argocd.argoproj.io/sync-wave": "-5"}}, "spec": {"capacity": {"storage": "50Gi"}, "accessModes": ["ReadWriteOnce"], "persistentVolumeReclaimPolicy": "Retain", "storageClassName": "truenas-nfs", "mountOptions": ["nfsvers=4.1", "hard"], "nfs": {"path": "/mnt/pool-mirror/observability/tempo/data", "server": "10.0.40.10"}, "claimRef": {"name": "storage-tempo-0", "namespace": "tempo"}}}
+---
+{"apiVersion": "v1", "kind": "PersistentVolumeClaim", "metadata": {"name": "storage-tempo-0", "annotations": {"argocd.argoproj.io/sync-wave": "-5"}, "namespace": "tempo"}, "spec": {"accessModes": ["ReadWriteOnce"], "resources": {"requests": {"storage": "50Gi"}}, "storageClassName": "truenas-nfs", "volumeName": "tempo-storage-pv-static-ssd"}}

@@ -45,7 +45,7 @@ spec:
           extraVolumes:
             - name: mimir-storage
               persistentVolumeClaim:
-                claimName: mimir-storage-pvc
+                claimName: mimir-storage-pvc-ssd
           extraVolumeMounts:
             - name: mimir-storage
               mountPath: /mimir-storage
