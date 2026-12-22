@@ -18,7 +18,6 @@ resources:
   - 03-apps/forgejo/forgejo-app-definition.yaml
   - 03-apps/woodpecker/woodpecker-app-definition.yaml
   - 03-apps/icons-app-definition.yaml
-  - 03-apps/prowlarr-app-definition.yaml
   - 03-apps/buildarr-app-definition.yaml
   - 03-apps/minecraft/minecraft-app-definition.yaml
   - 03-apps/nightingale-app-definition.yaml
