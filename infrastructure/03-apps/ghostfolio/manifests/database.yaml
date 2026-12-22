@@ -134,7 +134,7 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: ghostfolio-db
+            claimName: ghostfolio-db-ssd
 ---
 apiVersion: v1
 kind: PersistentVolume
