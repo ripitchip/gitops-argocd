@@ -21,7 +21,7 @@ spec:
           registry: docker.io
           repository: library/nextcloud
           flavor: fpm
-          tag: 35.0.3-fpm
+          tag: 35.0.4-fpm
           pullPolicy: IfNotPresent
 
         replicaCount: 1
