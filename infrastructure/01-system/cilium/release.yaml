@@ -10,7 +10,7 @@ spec:
   source:
     chart: cilium
     repoURL: https://helm.cilium.io/
-    targetRevision: 1.19.4
+    targetRevision: 1.20.6
     helm:
       values: |
         securityContext:
