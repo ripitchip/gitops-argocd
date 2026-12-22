@@ -97,3 +97,38 @@ spec:
     requests:
       storage: 1Ti
   volumeName: nightingale-music-ssd-pv
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nightingale-data-ssd-pv
+spec:
+  capacity:
+    storage: 300Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: truenas-nfs
+  mountOptions:
+    - nfsvers=4.1
+    - hard
+  claimRef:
+    namespace: nightingale
+    name: nightingale-data-ssd-pvc
+  nfs:
+    server: "10.0.40.10"
+    path: "/mnt/pool-mirror/music/nightingale/data"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nightingale-data-ssd-pvc
+  namespace: nightingale
+spec:
+  storageClassName: truenas-nfs
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 300Gi
+  volumeName: nightingale-data-ssd-pv

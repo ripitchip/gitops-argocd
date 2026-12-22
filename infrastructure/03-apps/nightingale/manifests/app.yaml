@@ -102,7 +102,7 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: nightingale-data-pvc
+            claimName: nightingale-data-ssd-pvc
         - name: music
           persistentVolumeClaim:
             claimName: nightingale-music-ssd-pvc
