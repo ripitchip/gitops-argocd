@@ -5,7 +5,7 @@ metadata:
   namespace: immich
 data:
   # Core
-  IMMICH_VERSION: v3.2.4
+  IMMICH_VERSION: v4.0.1
   NODE_ENV: production
   TZ: Europe/Paris
 
