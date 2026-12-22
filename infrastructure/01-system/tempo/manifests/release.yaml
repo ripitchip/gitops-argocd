@@ -8,12 +8,12 @@ spec:
   source:
     repoURL: 'https://grafana.github.io/helm-charts'
     chart: tempo
-    targetRevision: 1.10.1
+    targetRevision: 1.24.4
     helm:
       values: |
         tempo:
           repository: grafana/tempo
-          tag: 2.4.1
+          tag: 2.9.0
           multitenancyEnabled: false
           reportingEnabled: false
           metricsGenerator:
