@@ -1,0 +1,141 @@
+# Collabora Online (CODE) : edition de documents Office en ligne pour Nextcloud.
+# Deploye comme pod dedie (et non via le sous-chart Helm du chart nextcloud)
+# pour rester compatible avec la contrainte Kyverno disallow-root-user :
+# l'image officielle collabora/code tourne en non-root (UID 1001).
+#
+# Le TLS est termine par l'Ingress Cilium (office.tomlab.fr) ; coolwsd sert en
+# HTTP interne sur 9980. Nextcloud joint coolwsd via le WOPI interne
+# (http://collabora:9980) tandis que le navigateur joint l'URL publique HTTPS
+# (public_wopi_url), d'ou server_name = office.tomlab.fr.
+apiVersion: v1
+kind: Service
+metadata:
+  name: collabora
+  namespace: nextcloud
+spec:
+  selector:
+    app: collabora
+  ports:
+    - name: http
+      port: 9980
+      targetPort: 9980
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: collabora
+  namespace: nextcloud
+  annotations: { argocd.argoproj.io/sync-wave: "5" }
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: collabora
+  template:
+    metadata:
+      labels:
+        app: collabora
+    spec:
+      nodeSelector:
+        node-role.kubernetes.io/worker: worker
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: collabora
+          image: collabora/code:26.04.7.1.1
+          imagePullPolicy: IfNotPresent
+          # extra_params : parametres passes a coolwsd par le script d'entree.
+          #  - ssl.enable=false / ssl.termination=true : TLS termine par l'Ingress.
+          #  - security.capabilities=false : pas de setcap (interdit non-root).
+          # Les variables d'env server_name / aliasgroup1 / username / password
+          # sont lues par coolwsd grace a --use-env-vars.
+          env:
+            - name: extra_params
+              value: >-
+                --o:ssl.enable=false
+                --o:ssl.termination=true
+                --o:security.capabilities=false
+                --o:net.proto=IPv4
+                --o:net.frame_ancestors=https://cloud.tomlab.fr
+            - name: server_name
+              value: "office.tomlab.fr"
+            - name: aliasgroup1
+              value: "https://cloud.tomlab.fr:443"
+            - name: username
+              value: "admin"
+            - name: password
+              valueFrom:
+                secretKeyRef:
+                  name: collabora-secrets
+                  key: COLLABORA_ADMIN_PASSWORD
+          ports:
+            - name: http
+              containerPort: 9980
+          resources:
+            limits:
+              cpu: "1"
+              memory: 2Gi
+            requests:
+              cpu: 100m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            runAsNonRoot: true
+            runAsUser: 1001
+            runAsGroup: 1001
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 9980
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 9980
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            failureThreshold: 4
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: collabora
+  namespace: nextcloud
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    ingress.cilium.io/loadbalancer-mode: "shared"
+spec:
+  ingressClassName: cilium
+  tls:
+    - hosts:
+        - office.tomlab.fr
+      secretName: collabora-tls
+  rules:
+    - host: office.tomlab.fr
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: collabora
+                port:
+                  number: 9980

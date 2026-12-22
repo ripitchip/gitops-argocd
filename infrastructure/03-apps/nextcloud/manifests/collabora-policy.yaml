@@ -1,0 +1,50 @@
+apiVersion: "cilium.io/v2"
+kind: CiliumNetworkPolicy
+metadata:
+  name: collabora-policy
+  namespace: nextcloud
+spec:
+  endpointSelector:
+    matchLabels:
+      app: collabora
+  ingress:
+    # Ingress Cilium : navigateur -> coolwsd (HTTP interne, TLS termine en amont).
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "9980"
+              protocol: TCP
+    # Nextcloud (pod principal) -> coolwsd pour la negociation WOPI.
+    - fromEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": nextcloud
+            "k8s:app.kubernetes.io/name": nextcloud
+      toPorts:
+        - ports:
+            - port: "9980"
+              protocol: TCP
+    # Observabilite
+    - fromEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": alloy
+  egress:
+    # DNS
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": kube-system
+            "k8s:k8s-app": kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    # coolwsd rappelle Nextcloud (WOPI) via l'Ingress public HTTPS.
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

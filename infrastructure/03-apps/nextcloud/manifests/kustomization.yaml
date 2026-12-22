@@ -7,5 +7,7 @@ resources:
   - external-secrets.yaml
   - baseline-network-policy.yaml
   - policy.yaml
+  - collabora-policy.yaml
+  - collabora.yaml
   - database.yaml
   - redis.yaml

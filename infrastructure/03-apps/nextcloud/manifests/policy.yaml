@@ -50,6 +50,15 @@ spec:
         - ports:
             - port: "6379"
               protocol: TCP
+    # Collabora Online (WOPI interne)
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": nextcloud
+            "k8s:app": collabora
+      toPorts:
+        - ports:
+            - port: "9980"
+              protocol: TCP
     # Keycloak (OIDC), mises a jour d'apps, SMTP
     - toEntities:
         - world
