@@ -135,3 +135,33 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: ghostfolio-db
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: ghostfolio-db-ssd-pv
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: ghostfolio
+    name: ghostfolio-db-ssd
+  mountOptions: [nfsvers=4.1, hard]
+  nfs:
+    server: 10.0.40.10
+    path: /mnt/pool-mirror/finance/ghostfolio/db
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ghostfolio-db-ssd
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ""
+  volumeName: ghostfolio-db-ssd-pv
+  resources:
+    requests:
+      storage: 10Gi
