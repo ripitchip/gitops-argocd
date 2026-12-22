@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: woodpecker-db
-          image: docker.io/library/postgres:17.9-bookworm
+          image: docker.io/library/postgres:17.12-bookworm
           securityContext:
             runAsNonRoot: true
             runAsUser: 30868

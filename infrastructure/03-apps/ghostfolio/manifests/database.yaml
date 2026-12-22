@@ -100,7 +100,7 @@ spec:
               mountPath: /data
       containers:
         - name: postgres
-          image: docker.io/library/postgres:15-bookworm
+          image: docker.io/library/postgres:15.20-bookworm
           securityContext:
             runAsNonRoot: true
             allowPrivilegeEscalation: false

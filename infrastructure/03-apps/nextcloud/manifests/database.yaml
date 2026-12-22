@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: postgres
-          image: postgres:16-alpine
+          image: postgres:16.16-alpine
           env:
             - name: POSTGRES_DB
               valueFrom: { secretKeyRef: { name: nextcloud-secrets, key: DB_DATABASE } }
