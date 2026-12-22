@@ -195,7 +195,10 @@ spec:
               php /var/www/html/occ app:install richdocuments || php /var/www/html/occ app:enable richdocuments
               php /var/www/html/occ config:app:set richdocuments wopi_url --value="http://collabora:9980"
               php /var/www/html/occ config:app:set richdocuments public_wopi_url --value="https://office.tomlab.fr"
-              php /var/www/html/occ config:app:set richdocuments wopi_allowlist --value="cloud.tomlab.fr,office.tomlab.fr"
+              # wopi_allowlist = IP/CIDR des serveurs Collabora autorises a appeler
+              # les endpoints WOPI de Nextcloud (PAS des noms de domaine).
+              # 10.244.0.0/16 = pod network du cluster.
+              php /var/www/html/occ config:app:set richdocuments wopi_allowlist --value="10.244.0.0/16"
               php /var/www/html/occ config:app:set richdocuments disable_certificate_verification --value="no"
 
           extraEnv:
