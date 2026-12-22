@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: redis
-          image: valkey/valkey:9-alpine
+          image: valkey/valkey:9.2.2-alpine
           command: ["sh", "-ec"]
           args:
             - exec valkey-server --requirepass "$REDIS_PASSWORD" --save 60 1 --dir /data
