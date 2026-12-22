@@ -34,7 +34,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: redis
-          image: redis:7.2-alpine
+          image: redis:7.2.17-alpine
           command: ["sh", "-c"]
           args:
             - exec redis-server --appendonly yes --dir /data --requirepass "$REDIS_PASSWORD"
