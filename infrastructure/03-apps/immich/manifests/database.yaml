@@ -41,9 +41,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: postgres
-          image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade
-          # Pas de command/args : on laisse l'entrypoint immich-docker-entrypoint.sh
-          # lancer major-upgrade.sh (migration 14 -> 19 via pg_upgrade).
+          image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
           readinessProbe:
             exec:
               command: ["/bin/sh", "-ec", 'pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"']
@@ -58,9 +56,6 @@ spec:
               value: "--data-checksums"
             - name: PGDATA
               value: /var/lib/postgresql/data/pg19
-            # Ancien cluster PG14 (migre par major-upgrade.sh vers PGDATA).
-            - name: PGDATAOLD
-              value: /var/lib/postgresql/data/pgdata
             # Le datadir est sur NFS (TrueNAS) : l'image v4 le refuse par defaut
             # (risque de corruption). On assume explicitement ce choix.
             - name: IGNORE_DATABASE_FSTYPE
